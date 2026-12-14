@@ -1,9 +1,10 @@
 "use client";
 
 import { Save } from "lucide-react";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { useAdminActionState } from "@/components/admin/use-admin-action-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -63,7 +64,7 @@ export function SettingsForm({
   responseTimeHours: number | null;
   whatsappNumber: string | null;
 }) {
-  const [state, formAction] = useActionState<SettingsState, FormData>(
+  const [state, formAction] = useAdminActionState<SettingsState, FormData>(
     saveSettingsAction,
     null,
   );

@@ -1,10 +1,11 @@
 "use client";
 
 import { Save } from "lucide-react";
-import { useActionState, useId, useState } from "react";
+import { useId, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { MarkdownField } from "@/components/admin/markdown-field";
+import { useAdminActionState } from "@/components/admin/use-admin-action-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { saveAboutAction, type AboutState } from "@/lib/admin/about-actions";
@@ -80,7 +81,7 @@ function SubmitButton() {
 }
 
 export function AboutForm({ values }: { values: AboutFormValues }) {
-  const [state, formAction] = useActionState<AboutState, FormData>(
+  const [state, formAction] = useAdminActionState<AboutState, FormData>(
     saveAboutAction,
     null,
   );

@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { ROLE_LABELS, type Role } from "@/lib/auth/policy";
 import { staffRowAction, type StaffState } from "@/lib/auth/user-actions";
 import type { StaffAccount } from "@/lib/db/queries/users";
 import { PASSWORD_MIN_LENGTH, staffPassword } from "@/lib/validation/password";
+import { useAdminActionState } from "@/components/admin/use-admin-action-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -48,7 +49,7 @@ function StaffRow({
   canManage: boolean;
 }) {
   const [resetting, setResetting] = useState(false);
-  const [state, formAction] = useActionState<StaffState, FormData>(
+  const [state, formAction] = useAdminActionState<StaffState, FormData>(
     async (prev, formData) => {
       // The password rule runs here too, against the same schema as the server.
       if (formData.get("intent") === "password") {

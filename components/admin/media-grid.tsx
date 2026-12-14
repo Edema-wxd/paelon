@@ -3,9 +3,10 @@
 import { ImageOff, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { useAdminActionState } from "@/components/admin/use-admin-action-state";
 import { Button } from "@/components/ui/button";
 import type { MediaUsage } from "@/lib/db/queries/media-references";
 import {
@@ -90,7 +91,7 @@ function MediaCard({ item }: { item: MediaCardData }) {
     }
   }, [editing]);
 
-  const [altState, altAction] = useActionState<MediaState, FormData>(
+  const [altState, altAction] = useAdminActionState<MediaState, FormData>(
     async (prev, formData) => {
       const result = await updateMediaAltAction(prev, formData);
       if (result.ok) setEditing(false);
@@ -98,7 +99,7 @@ function MediaCard({ item }: { item: MediaCardData }) {
     },
     null,
   );
-  const [deleteState, deleteAction] = useActionState<MediaState, FormData>(
+  const [deleteState, deleteAction] = useAdminActionState<MediaState, FormData>(
     async (prev, formData) => {
       const result = await deleteMediaAction(prev, formData);
       if (!result.ok) setConfirming(false);

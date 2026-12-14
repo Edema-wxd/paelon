@@ -1,9 +1,9 @@
 "use client";
 
 import { Check, Loader2 } from "lucide-react";
-import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { useAdminActionState } from "@/components/admin/use-admin-action-state";
 import { CORPORATE_STATUS_LABELS } from "@/lib/admin/corporate-view";
 import { changeCorporateStatusAction, type CorporateState } from "@/lib/admin/corporate-actions";
 import type { CorporateStatus } from "@/lib/db/schema";
@@ -63,7 +63,7 @@ export function CorporateStatusForm({
   enquiryId: string;
   current: CorporateStatus;
 }) {
-  const [state, formAction] = useActionState<CorporateState, FormData>(
+  const [state, formAction] = useAdminActionState<CorporateState, FormData>(
     async (prev, formData) => changeCorporateStatusAction(prev, formData),
     null,
   );

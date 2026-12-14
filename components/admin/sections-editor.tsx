@@ -18,6 +18,7 @@ import { useId, useMemo, useRef, useState, useTransition } from "react";
 import { GalleryField } from "@/components/admin/gallery-field";
 import { MarkdownField } from "@/components/admin/markdown-field";
 import { MarkdownMediaPicker, type PickableMedia } from "@/components/admin/markdown-media-picker";
+import { useRetryWhile } from "@/components/admin/use-admin-action-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -154,6 +155,7 @@ export function SectionsEditor({
   const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [isPending, startTransition] = useTransition();
+  useRetryWhile(isPending);
   const blockRefs = useRef(new Map<string, HTMLLIElement>());
 
   const current = useMemo(() => JSON.stringify(drafts.map(toInput)), [drafts]);

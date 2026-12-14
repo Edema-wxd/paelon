@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { updateNotesAction, type BookingState } from "@/lib/admin/bookings-actions";
+import { useAdminActionState } from "@/components/admin/use-admin-action-state";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -32,7 +32,7 @@ export function BookingNotesForm({
   bookingId: string;
   notes: string | null;
 }) {
-  const [state, formAction] = useActionState<BookingState, FormData>(
+  const [state, formAction] = useAdminActionState<BookingState, FormData>(
     async (prev, formData) => updateNotesAction(prev, formData),
     null,
   );

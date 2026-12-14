@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useForm, type FieldValues, type Resolver } from "react-hook-form";
 
 import { HoursField, type HoursDayNames } from "@/components/admin/hours-field";
@@ -20,6 +20,7 @@ import {
   ResourceImageField,
   type ImageFieldValue,
 } from "@/components/admin/resource-image-field";
+import { useAdminActionState } from "@/components/admin/use-admin-action-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -121,7 +122,7 @@ export function ResourceForm({
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [isPending, startTransition] = useTransition();
-  const [state, formAction] = useActionState<ResourceState, FormData>(
+  const [state, formAction] = useAdminActionState<ResourceState, FormData>(
     async (prev, formData) => action(prev, formData),
     null,
   );
@@ -438,7 +439,17 @@ export function ResourceForm({
           </div>
 
           <div className="mt-5 flex flex-col gap-2 border-t border-border pt-5">
-            <Button type="submit" disabled={isPending} className="w-full">
+            <Button
+              type="submit"
+              disabled={isPending}
+              className="w-full"
+              // Pressing Save must not blur the field being edited. Fields
+              // validate on blur, and a message appearing or clearing there
+              // moves this button between mouse down and mouse up, so the
+              // browser fires no click and the press is lost. `onSubmit`
+              // validates everything anyway.
+              onMouseDown={(event) => event.preventDefault()}
+            >
               {isPending ? "Saving…" : saveLabel}
             </Button>
             {saveHint ? (
