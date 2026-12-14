@@ -38,7 +38,7 @@ vi.mock("next/headers", () => ({
 
 vi.mock("@/lib/admin/resources", () => ({
   isResourceName: (value: string) =>
-    ["services", "doctors", "locations", "hmos"].includes(value),
+    ["services", "doctors", "locations", "hmos", "blog"].includes(value),
 }));
 
 vi.mock("@/lib/admin/resources/server", () => ({
@@ -47,6 +47,8 @@ vi.mock("@/lib/admin/resources/server", () => ({
     doctors: { permission: "doctors" },
     locations: { permission: "locations" },
     hmos: { permission: "hmos" },
+    // The one entry whose name and permission differ, as in the real registry.
+    blog: { permission: "blog_posts" },
   },
 }));
 
@@ -159,6 +161,35 @@ describe("GET /api/preview", () => {
     expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
   });
 
+  it.each(["admin", "editor", "contributor"] as const)(
+    "lets a %s preview a blog post, on the `blog_posts` permission",
+    async (role) => {
+      mocks.getAdminUser.mockResolvedValue(user(role));
+
+      const response = await GET(
+        previewRequest("?resource=blog&path=%2Fblog%2Fmalaria-season"),
+      );
+
+      expect(mocks.enable).toHaveBeenCalledOnce();
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toBe(
+        `${ORIGIN}/blog/malaria-season`,
+      );
+    },
+  );
+
+  it("does not enable draft mode for an anonymous blog preview", async () => {
+    mocks.getAdminUser.mockResolvedValue(null);
+
+    const response = await GET(
+      previewRequest("?resource=blog&path=%2Fblog%2Fmalaria-season"),
+    );
+
+    expect(mocks.enable).not.toHaveBeenCalled();
+    const location = new URL(response.headers.get("location") ?? "", ORIGIN);
+    expect(location.pathname).toBe("/admin/login");
+  });
+
   it("keeps the query string of the previewed page", async () => {
     mocks.getAdminUser.mockResolvedValue(user("admin"));
 
@@ -252,6 +283,18 @@ describe("preview targets", () => {
     expect(previewPathFor("locations", { slug: "victoria-island" })).toBe(
       "/locations/victoria-island",
     );
+  });
+
+  it.each([
+    ["a draft with no date", { published: false, scheduled: false, publishedAt: null }],
+    ["a scheduled post", { published: false, scheduled: true, publishedAt: new Date("2099-01-01") }],
+    ["a published post", { published: true, scheduled: false, publishedAt: new Date("2026-01-01") }],
+  ])("previews %s on its own article page", (_label, state) => {
+    expect(previewPathFor("blog", { slug: "malaria-season", ...state })).toBe(
+      "/blog/malaria-season",
+    );
+    expect(previewDestinationFor("blog")).toBe("the blog post");
+    expect(previewUnavailableReason("blog")).toBeNull();
   });
 
   it("previews types without a route of their own on the page that shows them", () => {
