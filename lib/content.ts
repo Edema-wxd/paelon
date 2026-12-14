@@ -277,7 +277,7 @@ export interface BlogPost {
   hero_image: ContentImage | null;
   category: BlogCategory;
   tags: string[];
-  /** ISO 8601. Never null here — the query layer only returns published posts. */
+  /** ISO 8601. An undated draft, seen only in draft mode, carries its creation date. */
   published_at: string;
   author_name: string;
   author_slug: string;
@@ -483,10 +483,10 @@ function toIsoString(value: unknown): string {
 }
 
 /**
- * `publishedAt` is `timestamp | null` on the row, but every query that produces
- * a `BlogPostWithAuthor` filters on `published_at IS NOT NULL`. The fallback to
- * `createdAt` exists so this mapper is total rather than throwing, and is
- * unreachable through the public queries.
+ * `publishedAt` is `timestamp | null` on the row. Public reads filter on
+ * `published_at IS NOT NULL`, but draft mode does not, so previewing a post
+ * nobody has dated reaches the fallback to `createdAt` — the same date
+ * `newestFirst` sorts such a post by.
  */
 function toBlogPost(row: BlogPostWithAuthor): BlogPost {
   return {
