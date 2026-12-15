@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { assignAction, type BookingState } from "@/lib/admin/bookings-actions";
+import { useAdminActionState } from "@/components/admin/use-admin-action-state";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -31,7 +31,7 @@ export function BookingAssignForm({
   assignedToUserId: string | null;
   staff: { id: string; name: string }[];
 }) {
-  const [state, formAction] = useActionState<BookingState, FormData>(
+  const [state, formAction] = useAdminActionState<BookingState, FormData>(
     async (prev, formData) => assignAction(prev, formData),
     null,
   );

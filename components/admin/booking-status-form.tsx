@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { BOOKING_STATUS_LABELS } from "@/lib/admin/booking-view";
 import { changeStatusAction, type BookingState } from "@/lib/admin/bookings-actions";
 import type { BookingStatus } from "@/lib/db/schema";
+import { useAdminActionState } from "@/components/admin/use-admin-action-state";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -45,7 +46,7 @@ export function BookingStatusForm({
   backward: BookingStatus[];
 }) {
   const [choice, setChoice] = useState<BookingStatus | "">("");
-  const [state, formAction] = useActionState<BookingState, FormData>(
+  const [state, formAction] = useAdminActionState<BookingState, FormData>(
     async (prev, formData) => {
       const result = await changeStatusAction(prev, formData);
       if (result.ok) setChoice("");

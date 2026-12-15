@@ -3,7 +3,7 @@
 import { inSentence } from "@/lib/admin/resource-config";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { useFormStatus } from "react-dom";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
@@ -11,6 +11,7 @@ import { RESOURCE_ACTIONS } from "@/lib/admin/resource-action-map";
 import type { ResourceState } from "@/lib/admin/resource-actions";
 import type { DeleteImpact, DeleteIssue } from "@/lib/admin/delete-impact";
 import { RESOURCES, type ResourceName } from "@/lib/admin/resources";
+import { useAdminActionState } from "@/components/admin/use-admin-action-state";
 
 /**
  * Delete a content row, behind a confirmation.
@@ -153,7 +154,7 @@ export function ResourceDeleteForm({
 }) {
   const config = RESOURCES[resource];
   const router = useRouter();
-  const [state, formAction] = useActionState<ResourceState, FormData>(
+  const [state, formAction] = useAdminActionState<ResourceState, FormData>(
     async (prev, formData) => RESOURCE_ACTIONS[resource].remove(prev, formData),
     null,
   );

@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { useAdminActionState } from "@/components/admin/use-admin-action-state";
 import type { ActionResult, ActionState } from "@/lib/admin/action";
 
 /**
@@ -43,7 +43,7 @@ export function AnonymiseForm<T extends { message: string }>({
   hiddenField: string;
   hiddenValue: string;
 }) {
-  const [state, formAction] = useActionState<ActionState<T>, FormData>(
+  const [state, formAction] = useAdminActionState<ActionState<T>, FormData>(
     async (prev, formData) => action(prev, formData),
     null,
   );

@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { markHandledAction, type ContactState } from "@/lib/admin/contact-actions";
+import { useAdminActionState } from "@/components/admin/use-admin-action-state";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -27,7 +27,7 @@ export function ContactHandledForm({
   submissionId: string;
   handled: boolean;
 }) {
-  const [state, formAction] = useActionState<ContactState, FormData>(
+  const [state, formAction] = useAdminActionState<ContactState, FormData>(
     async (prev, formData) => markHandledAction(prev, formData),
     null,
   );

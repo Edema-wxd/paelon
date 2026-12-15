@@ -202,11 +202,19 @@ export const mediaIdField = z
     "That image is no longer in the media library.",
   );
 
-/** The alt-text half. Length only — the pair rule is `imageAltRule`. */
+/**
+ * The alt-text half. Length only — the pair rule is `imageAltRule`.
+ *
+ * Missing reads as empty: the form renders the alt-text input only once an
+ * image is set, so a row with no image submits no alt text at all. Refusing
+ * that made every row without an image impossible to save, over a field the
+ * form was not showing.
+ */
 export const altTextField = z
   .string()
   .trim()
-  .max(300, "Alt text must be 300 characters or fewer.");
+  .max(300, "Alt text must be 300 characters or fewer.")
+  .default("");
 
 /** The three schema entries an image field contributes to a resource schema. */
 export function imageFields(names: ImageFieldNames) {

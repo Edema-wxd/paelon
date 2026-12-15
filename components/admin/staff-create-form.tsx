@@ -1,10 +1,11 @@
 "use client";
 
 import { UserPlus } from "lucide-react";
-import { useActionState, useRef } from "react";
+import { useRef } from "react";
 import { useFormStatus } from "react-dom";
 
 import { createStaffAction, type StaffState } from "@/lib/auth/user-actions";
+import { useAdminActionState } from "@/components/admin/use-admin-action-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ROLE_LABELS, type Role } from "@/lib/auth/policy";
@@ -55,7 +56,7 @@ function SubmitButton() {
 
 export function StaffCreateForm() {
   const formRef = useRef<HTMLFormElement>(null);
-  const [state, formAction] = useActionState<StaffState, FormData>(
+  const [state, formAction] = useAdminActionState<StaffState, FormData>(
     async (prev, formData) => {
       // Same schema the server runs, so a short password fails without a round
       // trip. The server check is still the one that counts.

@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
-import { useFormStatus } from "react-dom";
+import { startTransition, useState } from "react";
 
 import {
   ariaSort,
@@ -21,6 +20,7 @@ import type { BookingListRow, BookingSortColumn } from "@/lib/db/queries/booking
 import { BookingStatusBadge } from "@/components/admin/booking-status-badge";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { SortableColumnHeader } from "@/components/admin/sortable-column-header";
+import { useAdminActionState } from "@/components/admin/use-admin-action-state";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -31,7 +31,7 @@ import { Button } from "@/components/ui/button";
  * headings are links, so sorting works without JavaScript and each ordering has
  * its own address.
  *
- * One form and one `useActionState` for all three bulk actions, dispatched on
+ * One form and one action state for all three bulk actions, dispatched on
  * the submitting button's `intent`. That gives the toolbar a single `aria-live`
  * region rather than three competing to announce.
  *
@@ -73,8 +73,6 @@ function BulkButton({
   children: string;
   disabled: boolean;
 }) {
-  const { pending } = useFormStatus();
-
   return (
     <Button
       type="submit"
@@ -82,20 +80,15 @@ function BulkButton({
       value={intent}
       variant="outline"
       size="sm"
-      disabled={disabled || pending}
+      disabled={disabled}
     >
       {children}
     </Button>
   );
 }
 
-/**
- * "Mark cancelled", behind a confirmation. Split out so it can read
- * `useFormStatus`, which only reports the enclosing form from a child.
- */
-function BulkCancelButton({ count }: { count: number }) {
-  const { pending } = useFormStatus();
-
+/** "Mark cancelled", behind a confirmation. */
+function BulkCancelButton({ count, disabled }: { count: number; disabled: boolean }) {
   return (
     <ConfirmDialog
       triggerLabel="Mark cancelled"
@@ -111,7 +104,7 @@ function BulkCancelButton({ count }: { count: number }) {
       cancelLabel="Keep them"
       name="intent"
       value="cancelled"
-      disabled={count === 0 || pending}
+      disabled={disabled}
     />
   );
 }
@@ -128,7 +121,7 @@ export function BookingsTable({
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
-  const [state, formAction] = useActionState<BulkState, FormData>(
+  const [state, dispatch, pending] = useAdminActionState<BulkState, FormData>(
     async (prev, formData) => {
       const intent = formData.get("intent");
       const action =
@@ -148,6 +141,21 @@ export function BookingsTable({
     },
     null,
   );
+
+  /**
+   * Submitted by hand rather than through `<form action>`. React resets a form
+   * after its action, which unticks the checkboxes in the DOM behind the back
+   * of `selected`: the next row ticked then looked selected but submitted
+   * nothing, and the server refused the empty list.
+   */
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const { submitter } = event.nativeEvent as SubmitEvent;
+    const formData = new FormData(event.currentTarget, submitter);
+    startTransition(() => dispatch(formData));
+  }
+
+  const bulkDisabled = selected.size === 0 || pending;
 
   const skipped = state
     ? state.ok
@@ -171,7 +179,7 @@ export function BookingsTable({
   }
 
   return (
-    <form action={formAction}>
+    <form onSubmit={onSubmit}>
       <div aria-live="polite" className="mb-4 empty:mb-0">
         {state?.ok ? (
           <p className="rounded-md border-l-2 border-accent bg-white px-4 py-3 text-sm text-primary">
@@ -206,16 +214,16 @@ export function BookingsTable({
           <p className="text-sm text-muted-foreground">
             {selected.size} selected
           </p>
-          <BulkButton intent="assign" disabled={selected.size === 0}>
+          <BulkButton intent="assign" disabled={bulkDisabled}>
             Assign to me
           </BulkButton>
-          <BulkButton intent="contacted" disabled={selected.size === 0}>
+          <BulkButton intent="contacted" disabled={bulkDisabled}>
             Mark contacted
           </BulkButton>
           {/* Cancelling is the one bulk action with no way back for an editor:
               `cancelled` has no forward edges, so undoing it is an admin-only
               backward move that needs a note. It asks first. */}
-          <BulkCancelButton count={selected.size} />
+          <BulkCancelButton count={selected.size} disabled={bulkDisabled} />
         </div>
       ) : null}
 
