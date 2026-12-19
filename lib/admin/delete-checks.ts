@@ -68,8 +68,8 @@ function joinAnd(parts: readonly string[]): string {
   return parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
 }
 
-/** A post is on the site only when it is also dated (`livePost()`). */
-function isLive(resource: ResourceName, row: ContentRow): boolean {
+/** Whether the public site shows this row. A post also needs a date (`livePost()`). */
+export function isLive(resource: ResourceName, row: ContentRow): boolean {
   if (row.published !== true) return false;
   if (resource === "blog") return row.publishedAt !== null && row.publishedAt !== undefined;
   return true;

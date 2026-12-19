@@ -170,9 +170,10 @@ describe("the delete action", () => {
       effects: [{ title: "Homepage", detail: "The next post takes its place." }],
     });
 
-    const result = await actions.deleteBlogPostAction(null, idForm());
+    // A delete that lands leaves by redirect, so there is no result to read
+    // (tests/resource-delete.test.ts covers where it goes).
+    await expect(actions.deleteBlogPostAction(null, idForm())).rejects.toThrow("NEXT_REDIRECT");
 
-    expect(result.ok).toBe(true);
     expect(mocks.softDeleteContent).toHaveBeenCalledTimes(1);
   });
 });

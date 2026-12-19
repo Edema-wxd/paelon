@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AdminLink } from "@/components/admin/admin-link";
 import type { Metadata } from "next";
 
 import { NotPermitted } from "@/components/admin/not-permitted";
@@ -194,12 +194,12 @@ export default async function AdminAuditPage({
               Apply filters
             </Button>
             {isFiltered(query) ? (
-              <Link
+              <AdminLink
                 href="/admin/audit"
                 className="text-sm text-accent underline underline-offset-4 hover:no-underline"
               >
                 Clear filters
-              </Link>
+              </AdminLink>
             ) : null}
           </div>
         </form>
@@ -284,12 +284,12 @@ export default async function AdminAuditPage({
                       <td className="p-3">
                         {label}
                         {href ? (
-                          <Link
+                          <AdminLink
                             href={href}
                             className="block text-xs text-accent underline underline-offset-4 hover:no-underline"
                           >
                             Open {inSentence(label)}
-                          </Link>
+                          </AdminLink>
                         ) : null}
                       </td>
                       <td className="p-3 text-muted-foreground">
@@ -320,12 +320,12 @@ export default async function AdminAuditPage({
             className="mt-6 flex items-center justify-between gap-4"
           >
             {pages.page > 1 ? (
-              <Link
+              <AdminLink
                 href={auditHref(query, { page: pages.page - 1 })}
                 className="text-sm text-accent underline underline-offset-4 hover:no-underline"
               >
                 Previous page
-              </Link>
+              </AdminLink>
             ) : (
               <span />
             )}
@@ -333,12 +333,12 @@ export default async function AdminAuditPage({
               Page {pages.page} of {pages.pages}
             </p>
             {pages.page < pages.pages ? (
-              <Link
+              <AdminLink
                 href={auditHref(query, { page: pages.page + 1 })}
                 className="text-sm text-accent underline underline-offset-4 hover:no-underline"
               >
                 Next page
-              </Link>
+              </AdminLink>
             ) : (
               <span />
             )}

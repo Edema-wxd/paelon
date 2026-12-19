@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AdminLink } from "@/components/admin/admin-link";
 
 /**
  * One sortable `<th>` for an admin list table: a link (so sorting works
@@ -22,10 +22,10 @@ export function SortableColumnHeader({
       aria-sort={ariaSort}
       className="p-3 font-medium text-primary"
     >
-      <Link href={href} className="underline-offset-4 hover:underline">
+      <AdminLink href={href} className="underline-offset-4 hover:underline">
         {label}
         {ariaSort === "ascending" ? " ↑" : ariaSort === "descending" ? " ↓" : ""}
-      </Link>
+      </AdminLink>
     </th>
   );
 }

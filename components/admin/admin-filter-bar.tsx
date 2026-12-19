@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AdminLink } from "@/components/admin/admin-link";
 
 import { Button } from "@/components/ui/button";
 
@@ -51,12 +51,12 @@ export function AdminFilterBar({
             Apply filters
           </Button>
           {isFiltered ? (
-            <Link
+            <AdminLink
               href={clearHref}
               className="text-sm text-accent underline underline-offset-4 hover:no-underline"
             >
               Clear filters
-            </Link>
+            </AdminLink>
           ) : null}
         </div>
       </div>

@@ -158,7 +158,7 @@ const FIELDS: readonly Field[] = [
     name: SERVICE_GALLERY_FIELD,
     section: "Images",
     label: "Gallery",
-    hint: "Optional. Extra photographs for this service. One upload can appear in several galleries, so add it from the library rather than uploading another copy. No template renders a service gallery yet.",
+    hint: "Optional. Extra photographs for this service. One upload can appear in several galleries, so add it from the library rather than uploading another copy. Shown on the service page.",
   },
   { type: "number", name: "order", label: "Order", min: 0, max: 9999, hint: "Low numbers first." },
   {

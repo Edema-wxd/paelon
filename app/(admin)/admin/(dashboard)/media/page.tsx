@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { AdminLink } from "@/components/admin/admin-link";
 
 import { MediaGrid, type MediaCardData } from "@/components/admin/media-grid";
 import { MediaUploader } from "@/components/admin/media-uploader";
@@ -142,9 +142,9 @@ export default async function AdminMediaPage({ searchParams }: PageProps) {
               {query ? (
                 <>
                   No files match “{query}”.{" "}
-                  <Link href="/admin/media" className="text-accent underline underline-offset-4">
+                  <AdminLink href="/admin/media" className="text-accent underline underline-offset-4">
                     Show all files
-                  </Link>
+                  </AdminLink>
                 </>
               ) : offset > 0 ? (
                 "No files on this page."
@@ -164,12 +164,12 @@ export default async function AdminMediaPage({ searchParams }: PageProps) {
             className="mt-6 flex items-center justify-between gap-4"
           >
             {offset > 0 ? (
-              <Link
+              <AdminLink
                 href={hrefFor(offset - PAGE_SIZE)}
                 className="text-sm text-accent underline underline-offset-4 hover:no-underline"
               >
                 Newer files
-              </Link>
+              </AdminLink>
             ) : (
               <span />
             )}
@@ -181,12 +181,12 @@ export default async function AdminMediaPage({ searchParams }: PageProps) {
             </p>
 
             {hasMore ? (
-              <Link
+              <AdminLink
                 href={hrefFor(offset + PAGE_SIZE)}
                 className="text-sm text-accent underline underline-offset-4 hover:no-underline"
               >
                 Older files
-              </Link>
+              </AdminLink>
             ) : (
               <span />
             )}

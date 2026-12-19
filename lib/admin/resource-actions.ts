@@ -1,6 +1,7 @@
 "use server";
 
 import { inSentence } from "@/lib/admin/resource-config";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import {
@@ -436,7 +437,7 @@ function buildDeleteAction<R, S extends z.ZodType>(
   config: ResourceConfig<R, S>,
   server: ResourceServerConfig,
 ) {
-  return adminAction(
+  const remove = adminAction(
     {
       resource: server.permission,
       action: "delete",
@@ -466,6 +467,20 @@ function buildDeleteAction<R, S extends z.ZodType>(
       );
     },
   );
+
+  /**
+   * Back to the list, from the server.
+   *
+   * The action refreshes the page it was called from, and that page is the
+   * editor of the row just deleted, so the refresh renders the site's 404 and
+   * unmounts the form. A `router.push` from the form therefore never runs. A
+   * redirect makes the list the refreshed page instead.
+   */
+  return async (prev: ResourceState, formData: FormData): Promise<ResourceResult> => {
+    const result = await remove(prev, formData);
+    if (result.ok) redirect(`/admin/${config.name}`);
+    return result;
+  };
 }
 
 /* -------------------------------------------------------------------------- */

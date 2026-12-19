@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AdminLink } from "@/components/admin/admin-link";
 
 import { inSentence } from "@/lib/admin/resource-config";
 import type { ResourceConfig } from "@/lib/admin/resource-config";
@@ -33,12 +33,12 @@ export function ResourceEmpty<R>({
             Try a different status, or clear the filters to see everything.
           </p>
           <p className="mt-6 text-sm">
-            <Link
+            <AdminLink
               href={`/admin/${config.name}`}
               className="text-accent underline underline-offset-4 hover:no-underline"
             >
               Clear filters
-            </Link>
+            </AdminLink>
           </p>
         </>
       ) : (
@@ -51,12 +51,12 @@ export function ResourceEmpty<R>({
           </p>
           {canCreate ? (
             <p className="mt-6 text-sm">
-              <Link
+              <AdminLink
                 href={`/admin/${config.name}/new`}
                 className="text-accent underline underline-offset-4 hover:no-underline"
               >
                 Add the first {inSentence(config.singular)}
-              </Link>
+              </AdminLink>
             </p>
           ) : null}
         </>

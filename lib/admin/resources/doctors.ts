@@ -127,7 +127,7 @@ const FIELDS: readonly Field[] = [
     label: "Headshot",
     altName: DOCTOR_HEADSHOT.alt,
     altLabel: "Headshot alt text",
-    hint: "Optional. The profile page uses its portrait design-asset slot today; this is stored for when a clinician photograph is delivered.",
+    hint: "Optional. Shown on the doctor’s profile and on the Our Specialists page.",
   },
   { type: "number", name: "order", label: "Order", min: 0, max: 9999, hint: "Low numbers first." },
   { type: "checkbox", name: "published", label: "Published" },
