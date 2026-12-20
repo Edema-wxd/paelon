@@ -5,10 +5,11 @@ import { publicFilter } from "@/lib/db/queries/shared";
 import { locations, users } from "@/lib/db/schema";
 import { serverEnv } from "@/lib/env";
 
-import { E2E_ADMIN, E2E_BOOKING_PATIENT } from "./e2e-fixture-account";
+import { E2E_ADMIN, E2E_BOOKING_PATIENT, E2E_CONTRIBUTOR } from "./e2e-fixture-account";
 
 /**
- * Test-only seeding for `tests/e2e/admin-booking.e2e.ts`.
+ * Test-only seeding for `tests/e2e/admin-booking.e2e.ts` and
+ * `tests/e2e/admin-saved-choices.e2e.ts`.
  *
  * The admin E2E signs in through the real login form, so something has to put an
  * account it knows the password for into the database. That is this script, and
@@ -16,7 +17,7 @@ import { E2E_ADMIN, E2E_BOOKING_PATIENT } from "./e2e-fixture-account";
  *
  *  1. **It refuses to run in production.** `NODE_ENV === "production"` exits
  *     non-zero before any write.
- *  2. **It can only ever touch one address.** `E2E_ADMIN.email` is on the
+ *  2. **It can only ever touch two addresses.** Both fixture emails are on the
  *     reserved `.test` TLD and the suffix is asserted below, so this can never
  *     be pointed at a colleague's account.
  *  3. **The password is not a credential** — see `./e2e-fixture-account.ts`.
@@ -68,6 +69,25 @@ async function seedAdmin(): Promise<string> {
 }
 
 /**
+ * An account for a spec to change the role of. Left alone if it exists, so a
+ * worker that seeds later cannot undo a role another worker has just saved.
+ */
+async function seedContributor(): Promise<void> {
+  if (!E2E_CONTRIBUTOR.email.endsWith("@paelon.test")) {
+    throw new Error("The E2E contributor email must stay on the reserved .test TLD.");
+  }
+
+  await db()
+    .insert(users)
+    .values({
+      ...E2E_CONTRIBUTOR,
+      // Nobody signs in as this account, so nobody knows its password.
+      passwordHash: await hashPassword(crypto.randomUUID()),
+    })
+    .onConflictDoNothing({ target: users.email });
+}
+
+/**
  * A fresh `new` booking for the spec to work through, written by the real
  * `createBooking` so it arrives with the initial history row a website
  * submission would have. Returns null when no branch is published, which the
@@ -110,6 +130,7 @@ async function main(): Promise<void> {
   }
 
   const userId = await seedAdmin();
+  await seedContributor();
   const bookingReference = await seedBooking();
 
   process.stdout.write(`${JSON.stringify({ userId, bookingReference })}\n`);

@@ -93,3 +93,8 @@ pattern is satisfied by any app answering on the port.
 This spec writes a `users` row, a `bookings` row, `booking_status_history` rows
 and the `auth.login`, `booking.viewed` and `booking.status_changed` audit
 entries. Development database only.
+
+`tests/e2e/admin-saved-choices.e2e.ts` uses the same account and seeding. It
+assigns a booking, changes a fixture contributor's role, and clears the filters
+on every kind of filtered list, checking each time that the fields show what is
+saved. It also writes to the database, so the same rule applies.

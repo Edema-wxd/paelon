@@ -25,6 +25,7 @@ export function ContactFilters({
         { name: "sort", value: sort.column },
         { name: "dir", value: sort.direction },
       ]}
+      filters={filters}
       isFiltered={isFiltered}
       clearHref="/admin/contact"
     >
