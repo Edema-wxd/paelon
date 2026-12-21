@@ -3,6 +3,7 @@ import {
   type AdminNavGroup,
   type AdminNavItem,
 } from "@/components/admin/admin-nav";
+import { HistoryRetry } from "@/components/admin/history-retry";
 import { can, type Action, type Resource } from "@/lib/auth/policy";
 import { requireAdminUser } from "@/lib/auth/session";
 import { getInboxCounts, type InboxCounts } from "@/lib/db/queries/dashboard";
@@ -136,6 +137,7 @@ export default async function AdminDashboardLayout({
     // friends, or the shared resource screens), not here — capping the shell
     // centred the sidebar too and left a gap beside it on wide monitors.
     <div className="flex min-h-svh flex-col lg:flex-row">
+      <HistoryRetry />
       {/* Sticky on desktop with its own scroll, so the nav and sign-out stay
           in reach on a long list page. `z-10` keeps it above the page on
           mobile, where it sits on top as a collapsible bar. */}
