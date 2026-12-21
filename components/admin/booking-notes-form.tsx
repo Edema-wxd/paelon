@@ -3,7 +3,7 @@
 import { useFormStatus } from "react-dom";
 
 import { updateNotesAction, type BookingState } from "@/lib/admin/bookings-actions";
-import { useAdminActionState } from "@/components/admin/use-admin-action-state";
+import { useAdminForm } from "@/components/admin/use-admin-form";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -32,7 +32,7 @@ export function BookingNotesForm({
   bookingId: string;
   notes: string | null;
 }) {
-  const [state, formAction] = useAdminActionState<BookingState, FormData>(
+  const { state, formProps } = useAdminForm<BookingState>(
     async (prev, formData) => updateNotesAction(prev, formData),
     null,
   );
@@ -40,7 +40,7 @@ export function BookingNotesForm({
   const error = state && !state.ok ? (state.fields.notes?.[0] ?? state.error) : null;
 
   return (
-    <form action={formAction} className="space-y-3">
+    <form {...formProps} className="space-y-3">
       <input type="hidden" name="bookingId" value={bookingId} />
 
       <div aria-live="polite" className="empty:hidden">

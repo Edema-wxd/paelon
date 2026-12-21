@@ -2,14 +2,19 @@ import { hashPassword } from "@/lib/auth/password";
 import { closePool, db } from "@/lib/db/client";
 import { createBooking } from "@/lib/db/queries/bookings";
 import { publicFilter } from "@/lib/db/queries/shared";
-import { locations, users } from "@/lib/db/schema";
+import { locations, media, users } from "@/lib/db/schema";
 import { serverEnv } from "@/lib/env";
 
-import { E2E_ADMIN, E2E_BOOKING_PATIENT, E2E_CONTRIBUTOR } from "./e2e-fixture-account";
+import {
+  E2E_ADMIN,
+  E2E_BOOKING_PATIENT,
+  E2E_CONTRIBUTOR,
+  E2E_MEDIA,
+} from "./e2e-fixture-account";
 
 /**
- * Test-only seeding for `tests/e2e/admin-booking.e2e.ts` and
- * `tests/e2e/admin-saved-choices.e2e.ts`.
+ * Test-only seeding for `tests/e2e/admin-booking.e2e.ts`,
+ * `tests/e2e/admin-saved-choices.e2e.ts` and `tests/e2e/admin-refused-save.e2e.ts`.
  *
  * The admin E2E signs in through the real login form, so something has to put an
  * account it knows the password for into the database. That is this script, and
@@ -87,6 +92,11 @@ async function seedContributor(): Promise<void> {
     .onConflictDoNothing({ target: users.email });
 }
 
+/** A media library row for a spec to describe. Left alone if it exists. */
+async function seedMedia(): Promise<void> {
+  await db().insert(media).values(E2E_MEDIA).onConflictDoNothing({ target: media.key });
+}
+
 /**
  * A fresh `new` booking for the spec to work through, written by the real
  * `createBooking` so it arrives with the initial history row a website
@@ -131,6 +141,7 @@ async function main(): Promise<void> {
 
   const userId = await seedAdmin();
   await seedContributor();
+  await seedMedia();
   const bookingReference = await seedBooking();
 
   process.stdout.write(`${JSON.stringify({ userId, bookingReference })}\n`);

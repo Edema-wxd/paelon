@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { useAdminActionState } from "@/components/admin/use-admin-action-state";
+import { useAdminForm } from "@/components/admin/use-admin-form";
 import { Button } from "@/components/ui/button";
 import type { MediaUsage } from "@/lib/db/queries/media-references";
 import {
@@ -91,7 +92,7 @@ function MediaCard({ item }: { item: MediaCardData }) {
     }
   }, [editing]);
 
-  const [altState, altAction] = useAdminActionState<MediaState, FormData>(
+  const { state: altState, formProps: altFormProps } = useAdminForm<MediaState>(
     async (prev, formData) => {
       const result = await updateMediaAltAction(prev, formData);
       if (result.ok) setEditing(false);
@@ -157,7 +158,7 @@ function MediaCard({ item }: { item: MediaCardData }) {
           </h4>
 
           {editing ? (
-            <form action={altAction} className="mt-2 space-y-2">
+            <form {...altFormProps} className="mt-2 space-y-2">
               <input type="hidden" name="id" value={item.id} />
               <label htmlFor={altId} className="sr-only">
                 Alt text for {name}

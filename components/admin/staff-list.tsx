@@ -7,7 +7,7 @@ import { ROLE_LABELS, type Role } from "@/lib/auth/policy";
 import { staffRowAction, type StaffState } from "@/lib/auth/user-actions";
 import type { StaffAccount } from "@/lib/db/queries/users";
 import { PASSWORD_MIN_LENGTH, staffPassword } from "@/lib/validation/password";
-import { useAdminActionState } from "@/components/admin/use-admin-action-state";
+import { useAdminForm } from "@/components/admin/use-admin-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -49,7 +49,7 @@ function StaffRow({
   canManage: boolean;
 }) {
   const [resetting, setResetting] = useState(false);
-  const [state, formAction] = useAdminActionState<StaffState, FormData>(
+  const { state, formProps } = useAdminForm<StaffState>(
     async (prev, formData) => {
       // The password rule runs here too, against the same schema as the server.
       if (formData.get("intent") === "password") {
@@ -138,7 +138,7 @@ function StaffRow({
 
       {canManage ? (
         <div className="mt-4 flex flex-wrap items-end gap-3">
-          <form action={formAction} className="flex items-end gap-2">
+          <form {...formProps} className="flex items-end gap-2">
             <input type="hidden" name="intent" value="role" />
             <input type="hidden" name="userId" value={account.id} />
             <div className="space-y-1">
@@ -173,7 +173,7 @@ function StaffRow({
           </form>
 
           {isLocked ? (
-            <form action={formAction}>
+            <form {...formProps}>
               <input type="hidden" name="intent" value="unlock" />
               <input type="hidden" name="userId" value={account.id} />
               <Button type="submit" variant="outline" size="sm">
@@ -182,7 +182,7 @@ function StaffRow({
             </form>
           ) : null}
 
-          <form action={formAction}>
+          <form {...formProps}>
             <input
               type="hidden"
               name="intent"
@@ -215,7 +215,7 @@ function StaffRow({
       {canManage && resetting ? (
         <form
           id={`reset-${account.id}`}
-          action={formAction}
+          {...formProps}
           className="mt-4 flex flex-wrap items-end gap-2 border-t border-border pt-4"
         >
           <input type="hidden" name="intent" value="password" />

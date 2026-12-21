@@ -3,7 +3,7 @@
 import { useFormStatus } from "react-dom";
 
 import { assignAction, type BookingState } from "@/lib/admin/bookings-actions";
-import { useAdminActionState } from "@/components/admin/use-admin-action-state";
+import { useAdminForm } from "@/components/admin/use-admin-form";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -31,13 +31,13 @@ export function BookingAssignForm({
   assignedToUserId: string | null;
   staff: { id: string; name: string }[];
 }) {
-  const [state, formAction] = useAdminActionState<BookingState, FormData>(
+  const { state, formProps } = useAdminForm<BookingState>(
     async (prev, formData) => assignAction(prev, formData),
     null,
   );
 
   return (
-    <form action={formAction} className="space-y-3">
+    <form {...formProps} className="space-y-3">
       <input type="hidden" name="bookingId" value={bookingId} />
 
       <div aria-live="polite" className="empty:hidden">
@@ -60,8 +60,8 @@ export function BookingAssignForm({
         <label htmlFor="assign-user" className="block text-xs text-muted-foreground">
           Assigned to
         </label>
-        {/* Keyed on the saved value. React resets the form after its action, and
-            a select falls back to the option it mounted with: without the key it
+        {/* Keyed on the saved value. The form resets after a save, and a select
+            falls back to the option it mounted with: without the key it
             shows the old person, and a second Save puts them back. */}
         <select
           key={assignedToUserId ?? ""}

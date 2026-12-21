@@ -1,11 +1,10 @@
 "use client";
 
 import { UserPlus } from "lucide-react";
-import { useRef } from "react";
 import { useFormStatus } from "react-dom";
 
 import { createStaffAction, type StaffState } from "@/lib/auth/user-actions";
-import { useAdminActionState } from "@/components/admin/use-admin-action-state";
+import { useAdminForm } from "@/components/admin/use-admin-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ROLE_LABELS, type Role } from "@/lib/auth/policy";
@@ -55,8 +54,7 @@ function SubmitButton() {
 }
 
 export function StaffCreateForm() {
-  const formRef = useRef<HTMLFormElement>(null);
-  const [state, formAction] = useAdminActionState<StaffState, FormData>(
+  const { state, formProps } = useAdminForm<StaffState>(
     async (prev, formData) => {
       // Same schema the server runs, so a short password fails without a round
       // trip. The server check is still the one that counts.
@@ -73,9 +71,7 @@ export function StaffCreateForm() {
         };
       }
 
-      const result = await createStaffAction(prev, formData);
-      if (result.ok) formRef.current?.reset();
-      return result;
+      return createStaffAction(prev, formData);
     },
     null,
   );
@@ -90,8 +86,7 @@ export function StaffCreateForm() {
 
   return (
     <form
-      ref={formRef}
-      action={formAction}
+      {...formProps}
       className="rounded-xl border border-border bg-white p-6"
       noValidate
     >

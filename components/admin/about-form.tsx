@@ -5,7 +5,7 @@ import { useId, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { MarkdownField } from "@/components/admin/markdown-field";
-import { useAdminActionState } from "@/components/admin/use-admin-action-state";
+import { useAdminForm } from "@/components/admin/use-admin-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { saveAboutAction, type AboutState } from "@/lib/admin/about-actions";
@@ -81,7 +81,7 @@ function SubmitButton() {
 }
 
 export function AboutForm({ values }: { values: AboutFormValues }) {
-  const [state, formAction] = useAdminActionState<AboutState, FormData>(
+  const { state, formProps } = useAdminForm<AboutState>(
     saveAboutAction,
     null,
   );
@@ -98,7 +98,7 @@ export function AboutForm({ values }: { values: AboutFormValues }) {
   const fields = state && !state.ok ? state.fields : undefined;
 
   return (
-    <form action={formAction} className="mt-8 space-y-10">
+    <form {...formProps} className="mt-8 space-y-10">
       {state && !state.ok && (
         <p role="alert" className="text-sm text-destructive">
           {state.error}
