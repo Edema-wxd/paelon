@@ -6,7 +6,7 @@ import { useFormStatus } from "react-dom";
 import { BOOKING_STATUS_LABELS } from "@/lib/admin/booking-view";
 import { changeStatusAction, type BookingState } from "@/lib/admin/bookings-actions";
 import type { BookingStatus } from "@/lib/db/schema";
-import { useAdminActionState } from "@/components/admin/use-admin-action-state";
+import { useAdminForm } from "@/components/admin/use-admin-form";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -46,7 +46,7 @@ export function BookingStatusForm({
   backward: BookingStatus[];
 }) {
   const [choice, setChoice] = useState<BookingStatus | "">("");
-  const [state, formAction] = useAdminActionState<BookingState, FormData>(
+  const { state, formProps } = useAdminForm<BookingState>(
     async (prev, formData) => {
       const result = await changeStatusAction(prev, formData);
       if (result.ok) setChoice("");
@@ -68,7 +68,7 @@ export function BookingStatusForm({
   }
 
   return (
-    <form action={formAction} className="space-y-3">
+    <form {...formProps} className="space-y-3">
       <input type="hidden" name="bookingId" value={bookingId} />
 
       <div aria-live="polite" className="empty:hidden">

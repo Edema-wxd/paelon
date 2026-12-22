@@ -4,7 +4,7 @@ import { Save } from "lucide-react";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 
-import { useAdminActionState } from "@/components/admin/use-admin-action-state";
+import { useAdminForm } from "@/components/admin/use-admin-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -64,7 +64,7 @@ export function SettingsForm({
   responseTimeHours: number | null;
   whatsappNumber: string | null;
 }) {
-  const [state, formAction] = useAdminActionState<SettingsState, FormData>(
+  const { state, formProps } = useAdminForm<SettingsState>(
     saveSettingsAction,
     null,
   );
@@ -82,7 +82,7 @@ export function SettingsForm({
       : null;
 
   return (
-    <form action={formAction} className="mt-8 space-y-8">
+    <form {...formProps} className="mt-8 space-y-8">
       {state && !state.ok && (
         <p role="alert" className="text-sm text-destructive">
           {state.error}

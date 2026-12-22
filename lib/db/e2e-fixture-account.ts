@@ -30,3 +30,14 @@ export const E2E_CONTRIBUTOR = {
   email: "e2e-contributor@paelon.test",
   role: "contributor",
 } as const;
+
+/**
+ * The media library file `admin-refused-save.e2e.ts` describes. A row with no
+ * file behind it: it has no dimensions, so the library never requests the URL.
+ */
+export const E2E_MEDIA = {
+  key: "e2e-media-fixture",
+  url: "https://media.paelon.test/e2e-media-fixture.png",
+  filename: "playwright-media-fixture.png",
+  alt: "Playwright fixture",
+} as const;
