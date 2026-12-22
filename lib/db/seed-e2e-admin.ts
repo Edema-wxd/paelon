@@ -2,13 +2,21 @@ import { hashPassword } from "@/lib/auth/password";
 import { closePool, db } from "@/lib/db/client";
 import { createBooking } from "@/lib/db/queries/bookings";
 import { publicFilter } from "@/lib/db/queries/shared";
-import { locations, media, users } from "@/lib/db/schema";
+import {
+  contactSubmissions,
+  corporateEnquiries,
+  locations,
+  media,
+  users,
+} from "@/lib/db/schema";
 import { serverEnv } from "@/lib/env";
 
 import {
   E2E_ADMIN,
   E2E_BOOKING_PATIENT,
+  E2E_CONTACT,
   E2E_CONTRIBUTOR,
+  E2E_ENQUIRY,
   E2E_MEDIA,
 } from "./e2e-fixture-account";
 
@@ -97,6 +105,22 @@ async function seedMedia(): Promise<void> {
   await db().insert(media).values(E2E_MEDIA).onConflictDoNothing({ target: media.key });
 }
 
+/** One contact message and one corporate enquiry. Left alone if they exist. */
+async function seedEnquiries(): Promise<void> {
+  const consent = {
+    consentNdpr: true,
+    consentTextVersion: serverEnv().CONSENT_TEXT_VERSION,
+  };
+  await db()
+    .insert(contactSubmissions)
+    .values({ ...E2E_CONTACT, ...consent })
+    .onConflictDoNothing({ target: contactSubmissions.id });
+  await db()
+    .insert(corporateEnquiries)
+    .values({ ...E2E_ENQUIRY, ...consent })
+    .onConflictDoNothing({ target: corporateEnquiries.id });
+}
+
 /**
  * A fresh `new` booking for the spec to work through, written by the real
  * `createBooking` so it arrives with the initial history row a website
@@ -142,6 +166,7 @@ async function main(): Promise<void> {
   const userId = await seedAdmin();
   await seedContributor();
   await seedMedia();
+  await seedEnquiries();
   const bookingReference = await seedBooking();
 
   process.stdout.write(`${JSON.stringify({ userId, bookingReference })}\n`);

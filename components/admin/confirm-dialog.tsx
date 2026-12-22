@@ -2,6 +2,7 @@
 
 import { useId, useRef } from "react";
 
+import { BusyButton } from "@/components/admin/busy-button";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -34,6 +35,7 @@ export function ConfirmDialog({
   name,
   value,
   disabled = false,
+  busy = false,
 }: {
   triggerLabel: string;
   title: string;
@@ -44,6 +46,11 @@ export function ConfirmDialog({
   name: string;
   value: string;
   disabled?: boolean;
+  /**
+   * Off because of the press itself. Closing the dialog hands focus back to
+   * the trigger, which has to be able to hold it: see `busy-button.tsx`.
+   */
+  busy?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -51,15 +58,16 @@ export function ConfirmDialog({
 
   return (
     <>
-      <Button
+      <BusyButton
         type="button"
         variant="outline"
         size="sm"
         disabled={disabled}
+        busy={busy}
         onClick={() => dialog.current?.showModal()}
       >
         {triggerLabel}
-      </Button>
+      </BusyButton>
 
       <dialog
         ref={dialog}

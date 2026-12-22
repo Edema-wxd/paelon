@@ -116,7 +116,9 @@ npx playwright test admin-saved-choices
 `tests/e2e/admin-refused-save.e2e.ts` uses the same account and seeding. It has
 a save refused on each admin form with something to type or choose, and checks
 that the entries stay, then that a successful save shows the stored values. It
-signs in once for the whole file, because five sign-ins in 15 minutes is the
+also presses each Save button with the keyboard and checks that focus stays on
+it. It signs in once for the whole file, because five sign-ins in 15 minutes is the
 limit. It puts the About page and settings back as they were, and leaves behind
 a deactivated `e2e-new-…@paelon.test` account per run and a media library row
-with no file, `playwright-media-fixture.png`. The same rule applies.
+with no file, `playwright-media-fixture.png`, plus one contact message and one
+corporate enquiry, both named "Playwright…". The same rule applies.

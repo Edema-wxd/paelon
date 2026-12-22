@@ -18,10 +18,10 @@ import {
 } from "@/lib/admin/bookings-actions";
 import type { BookingListRow, BookingSortColumn } from "@/lib/db/queries/bookings";
 import { BookingStatusBadge } from "@/components/admin/booking-status-badge";
+import { BusyButton } from "@/components/admin/busy-button";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { SortableColumnHeader } from "@/components/admin/sortable-column-header";
 import { useAdminActionState } from "@/components/admin/use-admin-action-state";
-import { Button } from "@/components/ui/button";
 
 /**
  * The bookings table, with row selection and bulk actions.
@@ -67,28 +67,28 @@ function formatDate(value: string | Date): string {
 function BulkButton({
   intent,
   children,
-  disabled,
+  busy,
 }: {
   intent: string;
   children: string;
-  disabled: boolean;
+  busy: boolean;
 }) {
   return (
-    <Button
+    <BusyButton
       type="submit"
       name="intent"
       value={intent}
       variant="outline"
       size="sm"
-      disabled={disabled}
+      busy={busy}
     >
       {children}
-    </Button>
+    </BusyButton>
   );
 }
 
 /** "Mark cancelled", behind a confirmation. */
-function BulkCancelButton({ count, disabled }: { count: number; disabled: boolean }) {
+function BulkCancelButton({ count, busy }: { count: number; busy: boolean }) {
   return (
     <ConfirmDialog
       triggerLabel="Mark cancelled"
@@ -104,7 +104,7 @@ function BulkCancelButton({ count, disabled }: { count: number; disabled: boolea
       cancelLabel="Keep them"
       name="intent"
       value="cancelled"
-      disabled={disabled}
+      busy={busy}
     />
   );
 }
@@ -155,7 +155,9 @@ export function BookingsTable({
     startTransition(() => dispatch(formData));
   }
 
-  const bulkDisabled = selected.size === 0 || pending;
+  // Not `disabled`: a finished action clears the selection, and the button just
+  // pressed has to keep focus.
+  const bulkOff = selected.size === 0 || pending;
 
   const skipped = state
     ? state.ok
@@ -214,16 +216,16 @@ export function BookingsTable({
           <p className="text-sm text-muted-foreground">
             {selected.size} selected
           </p>
-          <BulkButton intent="assign" disabled={bulkDisabled}>
+          <BulkButton intent="assign" busy={bulkOff}>
             Assign to me
           </BulkButton>
-          <BulkButton intent="contacted" disabled={bulkDisabled}>
+          <BulkButton intent="contacted" busy={bulkOff}>
             Mark contacted
           </BulkButton>
           {/* Cancelling is the one bulk action with no way back for an editor:
               `cancelled` has no forward edges, so undoing it is an admin-only
               backward move that needs a note. It asks first. */}
-          <BulkCancelButton count={selected.size} disabled={bulkDisabled} />
+          <BulkCancelButton count={selected.size} busy={bulkOff} />
         </div>
       ) : null}
 

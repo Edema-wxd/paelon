@@ -4,9 +4,9 @@ import { Save } from "lucide-react";
 import { useId, useState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { BusyButton } from "@/components/admin/busy-button";
 import { MarkdownField } from "@/components/admin/markdown-field";
 import { useAdminForm } from "@/components/admin/use-admin-form";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { saveAboutAction, type AboutState } from "@/lib/admin/about-actions";
 
@@ -73,10 +73,10 @@ function SubmitButton() {
   const { pending } = useFormStatus();
 
   return (
-    <Button type="submit" disabled={pending}>
+    <BusyButton type="submit" busy={pending}>
       <Save aria-hidden />
       {pending ? "Saving…" : "Save About page"}
-    </Button>
+    </BusyButton>
   );
 }
 

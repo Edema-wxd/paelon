@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { BOOKING_STATUS_LABELS } from "@/lib/admin/booking-view";
 import { changeStatusAction, type BookingState } from "@/lib/admin/bookings-actions";
 import type { BookingStatus } from "@/lib/db/schema";
+import { BusyButton } from "@/components/admin/busy-button";
 import { useAdminForm } from "@/components/admin/use-admin-form";
-import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
 /**
@@ -27,9 +27,9 @@ import { Textarea } from "@/components/ui/textarea";
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" size="sm" disabled={pending}>
+    <BusyButton type="submit" size="sm" busy={pending}>
       {pending ? "Saving…" : "Update status"}
-    </Button>
+    </BusyButton>
   );
 }
 
@@ -58,9 +58,18 @@ export function BookingStatusForm({
   const noteRequired = choice !== "" && backward.includes(choice);
   const noteError = state && !state.ok ? state.fields.note?.[0] : undefined;
 
-  if (options.length === 0) {
+  // A move to a final status replaces the form, and the button pressed with it.
+  // The sentence that takes its place is the result, so focus goes there.
+  const isFinal = options.length === 0;
+  const moved = state?.ok === true;
+  const finalRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (isFinal && moved) finalRef.current?.focus();
+  }, [isFinal, moved]);
+
+  if (isFinal) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p ref={finalRef} tabIndex={-1} className="text-sm text-muted-foreground">
         {BOOKING_STATUS_LABELS[current]} is final, so this booking cannot move
         again.
       </p>

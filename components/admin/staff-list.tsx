@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { ROLE_LABELS, type Role } from "@/lib/auth/policy";
@@ -73,6 +73,13 @@ function StaffRow({
     },
     null,
   );
+
+  // Setting a password closes its form and clearing a lockout removes its button,
+  // so the control just pressed is gone. Focus moves to one that stays.
+  const setPasswordRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (state?.ok && document.activeElement === document.body) setPasswordRef.current?.focus();
+  }, [state]);
 
   // A row has no visible input to hang a field error on — the account id is a
   // hidden input — so the specific reason ("That account no longer exists.")
@@ -200,6 +207,7 @@ function StaffRow({
           </form>
 
           <Button
+            ref={setPasswordRef}
             type="button"
             variant="outline"
             size="sm"

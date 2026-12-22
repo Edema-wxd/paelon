@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useForm, type FieldValues, type Resolver } from "react-hook-form";
 
+import { BusyButton } from "@/components/admin/busy-button";
 import { HoursField, type HoursDayNames } from "@/components/admin/hours-field";
 import { GalleryField } from "@/components/admin/gallery-field";
 import { MarkdownField } from "@/components/admin/markdown-field";
@@ -439,9 +440,9 @@ export function ResourceForm({
           </div>
 
           <div className="mt-5 flex flex-col gap-2 border-t border-border pt-5">
-            <Button
+            <BusyButton
               type="submit"
-              disabled={isPending}
+              busy={isPending}
               className="w-full"
               // Pressing Save must not blur the field being edited. Fields
               // validate on blur, and a message appearing or clearing there
@@ -451,7 +452,7 @@ export function ResourceForm({
               onMouseDown={(event) => event.preventDefault()}
             >
               {isPending ? "Saving…" : saveLabel}
-            </Button>
+            </BusyButton>
             {saveHint ? (
               <p className="text-xs text-muted-foreground">{saveHint}</p>
             ) : null}

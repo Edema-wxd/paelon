@@ -41,3 +41,22 @@ export const E2E_MEDIA = {
   filename: "playwright-media-fixture.png",
   alt: "Playwright fixture",
 } as const;
+
+/** A contact message and a corporate enquiry for `admin-refused-save.e2e.ts` to work through. */
+export const E2E_CONTACT = {
+  id: "e2e00000-0000-4000-8000-000000000001",
+  name: "Playwright Contact Fixture",
+  email: "e2e-contact@paelon.test",
+  subject: "Playwright fixture",
+  message: "Fixture message for the admin E2E.",
+} as const;
+
+export const E2E_ENQUIRY = {
+  id: "e2e00000-0000-4000-8000-000000000002",
+  companyName: "Playwright Fixture Company",
+  contactName: "Playwright Enquiry Fixture",
+  contactEmail: "e2e-enquiry@paelon.test",
+  companySize: "1_50",
+  sector: "Testing",
+  requirements: "Fixture enquiry for the admin E2E.",
+} as const;

@@ -3,8 +3,8 @@
 import { useFormStatus } from "react-dom";
 
 import { updateNotesAction, type BookingState } from "@/lib/admin/bookings-actions";
+import { BusyButton } from "@/components/admin/busy-button";
 import { useAdminForm } from "@/components/admin/use-admin-form";
-import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
 /**
@@ -19,9 +19,9 @@ import { Textarea } from "@/components/ui/textarea";
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" variant="outline" size="sm" disabled={pending}>
+    <BusyButton type="submit" variant="outline" size="sm" busy={pending}>
       {pending ? "Saving…" : "Save notes"}
-    </Button>
+    </BusyButton>
   );
 }
 

@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { loginAction, type LoginState } from "@/lib/auth/actions";
-import { Button } from "@/components/ui/button";
+import { BusyButton } from "@/components/admin/busy-button";
 import { Input } from "@/components/ui/input";
 
 /**
@@ -23,7 +23,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
 
   return (
-    <Button type="submit" size="pill" className="w-full" disabled={pending}>
+    <BusyButton type="submit" size="pill" className="w-full" busy={pending}>
       {pending ? (
         <>
           <Loader2 aria-hidden className="animate-spin" />
@@ -32,7 +32,7 @@ function SubmitButton() {
       ) : (
         "Sign in"
       )}
-    </Button>
+    </BusyButton>
   );
 }
 
