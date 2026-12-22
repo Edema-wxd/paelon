@@ -15,6 +15,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useRef, useState, useTransition } from "react";
 
+import { BusyButton } from "@/components/admin/busy-button";
 import { GalleryField } from "@/components/admin/gallery-field";
 import { MarkdownField } from "@/components/admin/markdown-field";
 import { MarkdownMediaPicker, type PickableMedia } from "@/components/admin/markdown-media-picker";
@@ -377,10 +378,10 @@ export function SectionsEditor({
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-5">
-        <Button type="button" onClick={onSave} disabled={isPending || !dirty}>
+        <BusyButton type="button" onClick={onSave} busy={isPending || !dirty}>
           {isPending ? <Loader2 aria-hidden className="animate-spin" /> : null}
           {isPending ? "Saving layout…" : "Save page layout"}
-        </Button>
+        </BusyButton>
         <p aria-live="polite" className="text-sm">
           {status ? (
             <span className={status.ok ? "text-primary" : "text-destructive"}>{status.message}</span>

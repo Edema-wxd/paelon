@@ -3,8 +3,8 @@
 import { useFormStatus } from "react-dom";
 
 import { markHandledAction, type ContactState } from "@/lib/admin/contact-actions";
+import { BusyButton } from "@/components/admin/busy-button";
 import { useAdminActionState } from "@/components/admin/use-admin-action-state";
-import { Button } from "@/components/ui/button";
 
 /**
  * Toggle a contact submission's handled state. Mirrors the shape of
@@ -14,9 +14,9 @@ import { Button } from "@/components/ui/button";
 function SubmitButton({ handled }: { handled: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" variant="outline" size="sm" disabled={pending}>
+    <BusyButton type="submit" variant="outline" size="sm" busy={pending}>
       {pending ? "Saving…" : handled ? "Mark not handled" : "Mark handled"}
-    </Button>
+    </BusyButton>
   );
 }
 

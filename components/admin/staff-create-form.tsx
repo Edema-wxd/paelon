@@ -4,8 +4,8 @@ import { UserPlus } from "lucide-react";
 import { useFormStatus } from "react-dom";
 
 import { createStaffAction, type StaffState } from "@/lib/auth/user-actions";
+import { BusyButton } from "@/components/admin/busy-button";
 import { useAdminForm } from "@/components/admin/use-admin-form";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ROLE_LABELS, type Role } from "@/lib/auth/policy";
 import { PASSWORD_MIN_LENGTH, staffPassword } from "@/lib/validation/password";
@@ -46,10 +46,10 @@ function SubmitButton() {
   const { pending } = useFormStatus();
 
   return (
-    <Button type="submit" disabled={pending}>
+    <BusyButton type="submit" busy={pending}>
       <UserPlus aria-hidden />
       {pending ? "Creating…" : "Create account"}
-    </Button>
+    </BusyButton>
   );
 }
 

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { BusyButton } from "@/components/admin/busy-button";
 import { useAdminActionState } from "@/components/admin/use-admin-action-state";
 import { useAdminForm } from "@/components/admin/use-admin-form";
 import { Button } from "@/components/ui/button";
@@ -67,9 +68,9 @@ function SubmitButton({
 }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" size="sm" variant={variant} disabled={pending}>
+    <BusyButton type="submit" size="sm" variant={variant} busy={pending}>
       {pending ? pendingLabel : children}
-    </Button>
+    </BusyButton>
   );
 }
 

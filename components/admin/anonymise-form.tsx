@@ -14,7 +14,7 @@ import type { ActionResult, ActionState } from "@/lib/admin/action";
  * Generic over the action's message shape so both resources' server actions
  * (which return `{ message }`) can be passed directly.
  */
-function ConfirmButton({ disabled }: { disabled: boolean }) {
+function ConfirmButton({ done }: { done: boolean }) {
   const { pending } = useFormStatus();
   return (
     <ConfirmDialog
@@ -25,7 +25,7 @@ function ConfirmButton({ disabled }: { disabled: boolean }) {
       cancelLabel="Keep it"
       name="confirm"
       value="erase"
-      disabled={disabled || pending}
+      busy={done || pending}
     />
   );
 }
@@ -68,7 +68,7 @@ export function AnonymiseForm<T extends { message: string }>({
         ) : null}
       </div>
 
-      <ConfirmButton disabled={Boolean(state?.ok)} />
+      <ConfirmButton done={Boolean(state?.ok)} />
     </form>
   );
 }

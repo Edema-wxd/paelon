@@ -20,8 +20,9 @@ import { cn } from "@/lib/utils";
  * from the working ones rather than after them.
  *
  * The current stage is marked with a tick and `aria-pressed`, not by colour
- * alone, and is disabled because re-submitting it would only write a no-op
- * audit row.
+ * alone, and does nothing because re-submitting it would only write a no-op
+ * audit row. `aria-disabled` rather than `disabled`, so the stage just pressed
+ * keeps keyboard focus: see `busy-button.tsx`.
  */
 
 const WORKING: CorporateStatus[] = ["new", "contacted", "proposal_sent"];
@@ -30,6 +31,7 @@ const OUTCOMES: CorporateStatus[] = ["won", "lost"];
 function StageButton({ status, current }: { status: CorporateStatus; current: CorporateStatus }) {
   const { pending, data } = useFormStatus();
   const isCurrent = status === current;
+  const isOff = isCurrent || pending;
   const isSaving = pending && data?.get("to") === status;
 
   return (
@@ -37,13 +39,16 @@ function StageButton({ status, current }: { status: CorporateStatus; current: Co
       type="submit"
       name="to"
       value={status}
-      disabled={isCurrent || pending}
+      aria-disabled={isOff || undefined}
+      onClick={(event) => {
+        if (isOff) event.preventDefault();
+      }}
       aria-pressed={isCurrent}
       className={cn(
         "flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-sm transition-[background-color,border-color,transform] duration-150 ease-out",
         isCurrent
           ? "border-primary bg-primary font-medium text-primary-foreground"
-          : "border-border bg-surface text-primary hover:border-primary/40 hover:bg-secondary/60 active:scale-[0.98] disabled:opacity-60",
+          : "border-border bg-surface text-primary not-aria-disabled:hover:border-primary/40 not-aria-disabled:hover:bg-secondary/60 not-aria-disabled:active:scale-[0.98] aria-disabled:opacity-60",
       )}
     >
       {CORPORATE_STATUS_LABELS[status]}

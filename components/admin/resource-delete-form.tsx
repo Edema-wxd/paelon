@@ -74,7 +74,8 @@ function ConfirmButton({
       cancelLabel="Keep it"
       name="confirm"
       value="delete"
-      disabled={pending || blocked}
+      disabled={blocked}
+      busy={pending}
     />
   );
 }
