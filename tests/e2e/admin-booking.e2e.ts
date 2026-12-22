@@ -76,32 +76,34 @@ async function signIn(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Sign in" }).click();
 
   /*
-   * The dashboard names the signed-in user, and the shell carries the admin nav.
-   * Asserting on those rather than on the URL alone: a URL pattern is happy with
-   * any app that happens to be answering on this port, which is exactly how a
-   * stale dev server from another project turns this spec green while testing
-   * nothing. Generous timeouts because argon2 is deliberately slow
-   * (lib/auth/password.ts) and the dev server has not compiled `/admin` yet.
+   * The dashboard names the signed-in user. Asserting on that rather than on the
+   * URL alone: a URL pattern is happy with any app that happens to be answering
+   * on this port, which is exactly how a stale dev server from another project
+   * turns this spec green while testing nothing. Not on the admin nav, which is
+   * behind the Menu button at this width. Generous timeout because argon2 is
+   * deliberately slow (lib/auth/password.ts) and the dev server has not compiled
+   * `/admin` yet.
    */
-  await expect(page.getByRole("navigation", { name: "Admin" })).toBeVisible({
-    timeout: 30_000,
-  });
   await expect(
     page.getByRole("heading", {
       level: 1,
       name: `Welcome back, ${E2E_ADMIN.name.split(" ")[0]}`,
     }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 30_000 });
 }
 
 test.describe("admin booking workflow", () => {
   test("signing in reaches the dashboard, not the login form", async ({ page }) => {
     await signIn(page);
+
+    // On a phone the nav is collapsed until Menu is pressed.
+    const nav = page.getByRole("navigation", { name: "Admin" });
+    await expect(nav).toBeHidden();
+    await page.getByRole("button", { name: "Menu" }).click();
+
     // Scoped to the nav: the overview also links "All bookings", and the nav
     // link's name gains its open-count badge ("Bookings 3 new").
-    await expect(
-      page.getByRole("navigation", { name: "Admin" }).getByRole("link", { name: /^Bookings\b/ }),
-    ).toBeVisible();
+    await expect(nav.getByRole("link", { name: /^Bookings\b/ })).toBeVisible();
   });
 
   test("moving a booking to contacted records the actor in the timeline", async ({
