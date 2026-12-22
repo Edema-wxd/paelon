@@ -15,12 +15,19 @@ import { E2E_ADMIN, E2E_CONTRIBUTOR } from "@/lib/db/e2e-fixture-account";
  * "Clear filters" cleared the list but not the fields. Only a browser shows
  * either, which is why this is here and not in the unit suite.
  *
+ * The Back and Forward tests guard a third: the address changed and the list
+ * and its fields did not (`components/admin/history-retry.tsx`). That fault
+ * needs a production build, so against `next dev` they pass with or without
+ * the fix. `README.md` has the commands.
+ *
  * Needs the same database and fixture account as `admin-booking.e2e.ts`, and
  * writes to it. Development database only.
  */
 
 // The same reasons as `admin-booking.e2e.ts`: seeding, argon2, cold compiles.
-test.describe.configure({ timeout: 120_000 });
+// "default" runs these one at a time: every test signs in, and a sixth sign-in
+// at once from one address meets the login rate limit.
+test.describe.configure({ mode: "default", timeout: 120_000 });
 
 let bookingReference: string | null = null;
 
@@ -155,6 +162,20 @@ function filledFields(form: Locator): Promise<string[]> {
   );
 }
 
+/** Choose something in every field but the text ones, and return what was chosen. */
+async function fillFilters(form: Locator): Promise<string[]> {
+  for (const select of await form.locator("select").all()) {
+    await select.selectOption({ index: 1 });
+  }
+  for (const checkbox of await form.getByRole("checkbox").all()) await checkbox.check();
+  for (const date of await form.locator('input[type="date"]').all()) {
+    await date.fill("2026-01-15");
+  }
+  const chosen = await filledFields(form);
+  expect(chosen.length).toBeGreaterThan(0);
+  return chosen;
+}
+
 for (const path of FILTERED_LISTS) {
   test(`Clear filters empties every field on ${path}`, async ({ page }) => {
     await page.goto(path);
@@ -162,15 +183,7 @@ for (const path of FILTERED_LISTS) {
     const form = page.locator("form", { has: apply });
     await expect(apply).toBeVisible({ timeout: 30_000 });
 
-    for (const select of await form.locator("select").all()) {
-      await select.selectOption({ index: 1 });
-    }
-    for (const checkbox of await form.getByRole("checkbox").all()) await checkbox.check();
-    for (const date of await form.locator('input[type="date"]').all()) {
-      await date.fill("2026-01-15");
-    }
-    const chosen = await filledFields(form);
-    expect(chosen.length).toBeGreaterThan(0);
+    const chosen = await fillFilters(form);
 
     await apply.click();
     const clear = form.getByRole("link", { name: "Clear filters" });
@@ -181,5 +194,44 @@ for (const path of FILTERED_LISTS) {
     await expect(clear).toBeHidden({ timeout: 15_000 });
     expect(new URL(page.url()).search).toBe("");
     expect(await filledFields(form)).toEqual([]);
+  });
+
+  test(`Back and Forward change the list and its fields on ${path}`, async ({ page }) => {
+    const main = page.locator("main");
+    const apply = page.getByRole("button", { name: "Apply filters" });
+    const form = page.locator("form", { has: apply });
+    const clear = form.getByRole("link", { name: "Clear filters" });
+
+    await page.goto(path);
+    await expect(apply).toBeVisible({ timeout: 30_000 });
+    const chosen = await fillFilters(form);
+    await apply.click();
+    await expect(clear).toBeVisible({ timeout: 30_000 });
+    const filteredUrl = page.url();
+
+    // A new load each round: only the first Back to a loaded page stalled. Both
+    // texts are read each round too, as other specs add rows meanwhile. The
+    // pauses are a person's: pressed at once, Back more often worked anyway. The
+    // fault is not certain even so, about one press in two here.
+    for (let round = 0; round < 3; round += 1) {
+      await page.goto(filteredUrl, { waitUntil: "networkidle" });
+      await page.waitForTimeout(1_500);
+      const filtered = await main.innerText();
+      await clear.click();
+      await expect(clear).toBeHidden({ timeout: 15_000 });
+      const everything = await main.innerText();
+      expect(everything).not.toBe(filtered);
+      await page.waitForTimeout(300);
+
+      await page.goBack({ waitUntil: "commit" });
+      await expect.poll(() => main.innerText()).toBe(filtered);
+      expect(page.url()).toBe(filteredUrl);
+      expect(await filledFields(form)).toEqual(chosen);
+
+      await page.goForward({ waitUntil: "commit" });
+      await expect.poll(() => main.innerText()).toBe(everything);
+      expect(new URL(page.url()).search).toBe("");
+      expect(await filledFields(form)).toEqual([]);
+    }
   });
 }

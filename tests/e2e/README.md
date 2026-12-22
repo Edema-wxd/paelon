@@ -99,6 +99,20 @@ assigns a booking, changes a fixture contributor's role, and clears the filters
 on every kind of filtered list, checking each time that the fields show what is
 saved. It also writes to the database, so the same rule applies.
 
+Its Back and Forward tests guard `components/admin/history-retry.tsx`, and the
+fault that works around never shows in `next dev`. To test it, stop the dev
+server, build, and serve the build on port 3000. Playwright then uses it instead
+of starting `next dev`:
+
+```bash
+npm run build
+npm run start
+```
+
+```bash
+npx playwright test admin-saved-choices
+```
+
 `tests/e2e/admin-refused-save.e2e.ts` uses the same account and seeding. It has
 a save refused on each admin form with something to type or choose, and checks
 that the entries stay, then that a successful save shows the stored values. It
