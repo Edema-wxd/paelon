@@ -216,9 +216,9 @@ export function AboutForm({ values }: { values: AboutFormValues }) {
               id={`${formId}-published-hint`}
               className="text-xs text-muted-foreground"
             >
-              Needs the intro, founding story, mission, vision and value
-              proposition filled in. While this is off the page still renders,
-              with a pending notice and `noindex`.
+              Needs the intro and at least one block in Page layout. While this
+              is off the page still renders, with a pending notice and
+              `noindex`.
             </p>
             <FieldError
               id={`${formId}-published-error`}
