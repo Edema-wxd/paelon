@@ -86,9 +86,10 @@ PLAYWRIGHT_BASE_URL=http://localhost:3100 npx playwright test admin-booking
 
 That is worth knowing because `webServer.reuseExistingServer` is on outside CI:
 if another project's dev server already holds port 3000, Playwright will happily
-run the whole suite against it. The sign-in helper asserts on the admin nav and
-the dashboard heading rather than on the URL for exactly that reason — a URL
-pattern is satisfied by any app answering on the port.
+run the whole suite against it. The sign-in helper asserts on the dashboard
+heading, which names the fixture account, rather than on the URL for exactly
+that reason — a URL pattern is satisfied by any app answering on the port. It
+does not wait for the admin nav, which sits behind the Menu button on a phone.
 
 This spec writes a `users` row, a `bookings` row, `booking_status_history` rows
 and the `auth.login`, `booking.viewed` and `booking.status_changed` audit
