@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AdminLink } from "@/components/admin/admin-link";
 
 import type { AdminPagination } from "@/lib/admin/list-view";
 
@@ -29,12 +29,12 @@ export function AdminPaginationNav({
       className="mt-6 flex items-center justify-between gap-4"
     >
       {pages.page > 1 ? (
-        <Link
+        <AdminLink
           href={hrefFor(pages.page - 1)}
           className="text-sm text-accent underline underline-offset-4 hover:no-underline"
         >
           Previous page
-        </Link>
+        </AdminLink>
       ) : (
         <span />
       )}
@@ -42,12 +42,12 @@ export function AdminPaginationNav({
         Page {pages.page} of {pages.pages}
       </p>
       {pages.page < pages.pages ? (
-        <Link
+        <AdminLink
           href={hrefFor(pages.page + 1)}
           className="text-sm text-accent underline underline-offset-4 hover:no-underline"
         >
           Next page
-        </Link>
+        </AdminLink>
       ) : (
         <span />
       )}

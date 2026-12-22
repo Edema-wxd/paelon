@@ -2,8 +2,6 @@
 
 import { inSentence } from "@/lib/admin/resource-config";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
 import { useFormStatus } from "react-dom";
 
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
@@ -24,7 +22,8 @@ import { useAdminActionState } from "@/components/admin/use-admin-action-state";
  * What *is* immediate is the public URL. A type whose rows have one sets
  * `deleteWarning` on its config, and it is shown first and in the destructive
  * colour: reversible in the database is not the same as reversible for the
- * person who followed the link while it was gone.
+ * person who followed the link while it was gone. Only for a row the site is
+ * showing: the warnings say the page is live, which is untrue of a draft.
  *
  * Above the button sits the pre-delete check (`lib/admin/delete-checks.ts`):
  * blockers, which keep the button disabled until they are fixed, and effects,
@@ -34,11 +33,13 @@ import { useAdminActionState } from "@/components/admin/use-admin-action-state";
 function ConfirmButton({
   singular,
   warning,
+  live,
   blocked,
   effectCount,
 }: {
   singular: string;
   warning?: string;
+  live: boolean;
   blocked: boolean;
   effectCount: number;
 }) {
@@ -55,9 +56,11 @@ function ConfirmButton({
             <p className="font-medium text-destructive">{warning}</p>
           ) : null}
           <p className={warning ? "mt-2" : undefined}>
-            It is removed from the site straight away and no longer appears in
-            this list. Nothing is erased, and an admin can restore it from the
-            database if it was a mistake.
+            {live
+              ? "It is removed from the site straight away and no longer appears in the list."
+              : "It is not on the site, so nothing there changes. It will no longer appear in the list."}{" "}
+            Nothing is erased, and a developer can restore it from the database
+            if it was a mistake.
           </p>
           {effectCount > 0 ? (
             <p className="mt-2">
@@ -145,25 +148,21 @@ function ImpactPanel({ impact }: { impact: DeleteImpact }) {
 export function ResourceDeleteForm({
   resource,
   id,
+  live,
   impact = { blockers: [], effects: [] },
 }: {
   resource: ResourceName;
   id: string;
+  /** Whether the public site shows this row now. */
+  live: boolean;
   /** From `getDeleteImpact`, read when the page rendered. */
   impact?: DeleteImpact;
 }) {
   const config = RESOURCES[resource];
-  const router = useRouter();
   const [state, formAction] = useAdminActionState<ResourceState, FormData>(
     async (prev, formData) => RESOURCE_ACTIONS[resource].remove(prev, formData),
     null,
   );
-
-  // The row is gone, so the edit form for it is no longer a page that means
-  // anything. Back to the list, where the deletion is visible as an absence.
-  useEffect(() => {
-    if (state?.ok) router.push(`/admin/${resource}`);
-  }, [state, resource, router]);
 
   return (
     <form action={formAction} className="space-y-3">
@@ -184,7 +183,8 @@ export function ResourceDeleteForm({
 
       <ConfirmButton
         singular={config.singular}
-        {...(config.deleteWarning ? { warning: config.deleteWarning } : {})}
+        {...(live && config.deleteWarning ? { warning: config.deleteWarning } : {})}
+        live={live}
         blocked={impact.blockers.length > 0}
         effectCount={impact.effects.length}
       />

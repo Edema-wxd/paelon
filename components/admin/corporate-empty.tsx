@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AdminLink } from "@/components/admin/admin-link";
 
 /**
  * The corporate enquiries queue with nothing in it. Mirrors
@@ -17,12 +17,12 @@ export function CorporateEmpty({ isFiltered }: { isFiltered: boolean }) {
             pipeline.
           </p>
           <p className="mt-6 text-sm">
-            <Link
+            <AdminLink
               href="/admin/corporate-enquiries"
               className="text-accent underline underline-offset-4 hover:no-underline"
             >
               Clear filters
-            </Link>
+            </AdminLink>
           </p>
         </>
       ) : (

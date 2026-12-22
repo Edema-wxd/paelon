@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AdminLink } from "@/components/admin/admin-link";
 
 /**
  * The contact queue with nothing in it. Mirrors `bookings-empty.tsx` — see
@@ -18,12 +18,12 @@ export function ContactEmpty({ isFiltered }: { isFiltered: boolean }) {
             queue.
           </p>
           <p className="mt-6 text-sm">
-            <Link
+            <AdminLink
               href="/admin/contact"
               className="text-accent underline underline-offset-4 hover:no-underline"
             >
               Clear filters
-            </Link>
+            </AdminLink>
           </p>
         </>
       ) : (
@@ -34,12 +34,12 @@ export function ContactEmpty({ isFiltered }: { isFiltered: boolean }) {
             Nothing is waiting on you right now.
           </p>
           <p className="mt-6 text-sm">
-            <Link
+            <AdminLink
               href="/contact"
               className="text-accent underline underline-offset-4 hover:no-underline"
             >
               Open the contact form
-            </Link>
+            </AdminLink>
           </p>
         </>
       )}

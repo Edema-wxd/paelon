@@ -37,6 +37,7 @@ export function ResourceFilters<R>({
     <AdminFilterBar
       action={action}
       hidden={hidden}
+      filters={{ status: query.status, search: query.search, mine: query.mine }}
       isFiltered={isFiltered}
       clearHref={action}
       inline

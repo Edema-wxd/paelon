@@ -14,7 +14,7 @@ import type { ImageFieldValue } from "@/components/admin/resource-image-field";
 import { toDateInput } from "@/lib/admin/resources/fields";
 import type { Field, ResourceConfig } from "@/lib/admin/resource-config";
 import { RESOURCE_SERVER } from "@/lib/admin/resources/server";
-import { getDeleteImpact } from "@/lib/admin/delete-checks";
+import { getDeleteImpact, isLive } from "@/lib/admin/delete-checks";
 import type { ResourceName } from "@/lib/admin/resources";
 import { can, canOnRow } from "@/lib/auth/policy";
 import { requireAdminUser } from "@/lib/auth/session";
@@ -419,6 +419,7 @@ export async function ResourceEditorScreen<R extends ContentRow>({
             <ResourceDeleteForm
               resource={resource}
               id={id}
+              live={row !== null && isLive(resource, row)}
               {...(deleteImpact ? { impact: deleteImpact } : {})}
             />
           </div>

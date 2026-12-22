@@ -1,5 +1,6 @@
-import Link from "next/link";
+import { AdminLink } from "@/components/admin/admin-link";
 import type { Metadata } from "next";
+import { Fragment } from "react";
 
 import { NotPermitted } from "@/components/admin/not-permitted";
 import {
@@ -105,101 +106,105 @@ export default async function AdminAuditPage({
           action="/admin/audit"
           className="grid gap-4 rounded-xl border border-border bg-white p-4 sm:grid-cols-2 lg:grid-cols-5"
         >
-          <div className="space-y-1">
-            <label htmlFor="audit-action" className="block text-xs text-muted-foreground">
-              Event
-            </label>
-            <select
-              id="audit-action"
-              name="action"
-              defaultValue={query.filters.action ?? ""}
-              className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm text-foreground"
-            >
-              <option value="">All events</option>
-              {facets.actions.map((action) => (
-                <option key={action} value={action}>
-                  {eventLabel(action)}
-                </option>
-              ))}
-            </select>
-          </div>
+          {/* Remounted when the applied filters change, for the reason given in
+              `admin-filter-bar.tsx`. */}
+          <Fragment key={JSON.stringify(query.filters)}>
+            <div className="space-y-1">
+              <label htmlFor="audit-action" className="block text-xs text-muted-foreground">
+                Event
+              </label>
+              <select
+                id="audit-action"
+                name="action"
+                defaultValue={query.filters.action ?? ""}
+                className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm text-foreground"
+              >
+                <option value="">All events</option>
+                {facets.actions.map((action) => (
+                  <option key={action} value={action}>
+                    {eventLabel(action)}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div className="space-y-1">
-            <label htmlFor="audit-entity" className="block text-xs text-muted-foreground">
-              Entity
-            </label>
-            <select
-              id="audit-entity"
-              name="entity"
-              defaultValue={query.filters.entityType ?? ""}
-              className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm text-foreground"
-            >
-              <option value="">All entities</option>
-              {facets.entityTypes.map((entityType) => (
-                <option key={entityType} value={entityType}>
-                  {entityLabel(entityType)}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div className="space-y-1">
+              <label htmlFor="audit-entity" className="block text-xs text-muted-foreground">
+                Entity
+              </label>
+              <select
+                id="audit-entity"
+                name="entity"
+                defaultValue={query.filters.entityType ?? ""}
+                className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm text-foreground"
+              >
+                <option value="">All entities</option>
+                {facets.entityTypes.map((entityType) => (
+                  <option key={entityType} value={entityType}>
+                    {entityLabel(entityType)}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div className="space-y-1">
-            <label htmlFor="audit-actor" className="block text-xs text-muted-foreground">
-              Who
-            </label>
-            <select
-              id="audit-actor"
-              name="actor"
-              defaultValue={query.filters.actor ?? ""}
-              className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm text-foreground"
-            >
-              <option value="">Anyone</option>
-              {/* A failed sign-in has no account behind it yet, and a seed
-                  or sync script runs as nobody. */}
-              <option value="system">No account (sign-in attempts and scripts)</option>
-              {actors.map((actor) => (
-                <option key={actor.id} value={actor.id}>
-                  {actor.name}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div className="space-y-1">
+              <label htmlFor="audit-actor" className="block text-xs text-muted-foreground">
+                Who
+              </label>
+              <select
+                id="audit-actor"
+                name="actor"
+                defaultValue={query.filters.actor ?? ""}
+                className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm text-foreground"
+              >
+                <option value="">Anyone</option>
+                {/* A failed sign-in has no account behind it yet, and a seed
+                    or sync script runs as nobody. */}
+                <option value="system">No account (sign-in attempts and scripts)</option>
+                {actors.map((actor) => (
+                  <option key={actor.id} value={actor.id}>
+                    {actor.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div className="space-y-1">
-            <label htmlFor="audit-from" className="block text-xs text-muted-foreground">
-              From
-            </label>
-            <Input
-              id="audit-from"
-              name="from"
-              type="date"
-              defaultValue={query.filters.from ?? ""}
-            />
-          </div>
+            <div className="space-y-1">
+              <label htmlFor="audit-from" className="block text-xs text-muted-foreground">
+                From
+              </label>
+              <Input
+                id="audit-from"
+                name="from"
+                type="date"
+                defaultValue={query.filters.from ?? ""}
+              />
+            </div>
 
-          <div className="space-y-1">
-            <label htmlFor="audit-to" className="block text-xs text-muted-foreground">
-              To
-            </label>
-            <Input
-              id="audit-to"
-              name="to"
-              type="date"
-              defaultValue={query.filters.to ?? ""}
-            />
-          </div>
+            <div className="space-y-1">
+              <label htmlFor="audit-to" className="block text-xs text-muted-foreground">
+                To
+              </label>
+              <Input
+                id="audit-to"
+                name="to"
+                type="date"
+                defaultValue={query.filters.to ?? ""}
+              />
+            </div>
+          </Fragment>
 
           <div className="flex items-center gap-3 sm:col-span-2 lg:col-span-5">
             <Button type="submit" size="sm">
               Apply filters
             </Button>
             {isFiltered(query) ? (
-              <Link
+              <AdminLink
                 href="/admin/audit"
                 className="text-sm text-accent underline underline-offset-4 hover:no-underline"
               >
                 Clear filters
-              </Link>
+              </AdminLink>
             ) : null}
           </div>
         </form>
@@ -284,12 +289,12 @@ export default async function AdminAuditPage({
                       <td className="p-3">
                         {label}
                         {href ? (
-                          <Link
+                          <AdminLink
                             href={href}
                             className="block text-xs text-accent underline underline-offset-4 hover:no-underline"
                           >
                             Open {inSentence(label)}
-                          </Link>
+                          </AdminLink>
                         ) : null}
                       </td>
                       <td className="p-3 text-muted-foreground">
@@ -320,12 +325,12 @@ export default async function AdminAuditPage({
             className="mt-6 flex items-center justify-between gap-4"
           >
             {pages.page > 1 ? (
-              <Link
+              <AdminLink
                 href={auditHref(query, { page: pages.page - 1 })}
                 className="text-sm text-accent underline underline-offset-4 hover:no-underline"
               >
                 Previous page
-              </Link>
+              </AdminLink>
             ) : (
               <span />
             )}
@@ -333,12 +338,12 @@ export default async function AdminAuditPage({
               Page {pages.page} of {pages.pages}
             </p>
             {pages.page < pages.pages ? (
-              <Link
+              <AdminLink
                 href={auditHref(query, { page: pages.page + 1 })}
                 className="text-sm text-accent underline underline-offset-4 hover:no-underline"
               >
                 Next page
-              </Link>
+              </AdminLink>
             ) : (
               <span />
             )}

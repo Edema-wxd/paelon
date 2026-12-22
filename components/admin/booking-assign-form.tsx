@@ -60,7 +60,11 @@ export function BookingAssignForm({
         <label htmlFor="assign-user" className="block text-xs text-muted-foreground">
           Assigned to
         </label>
+        {/* Keyed on the saved value. React resets the form after its action, and
+            a select falls back to the option it mounted with: without the key it
+            shows the old person, and a second Save puts them back. */}
         <select
+          key={assignedToUserId ?? ""}
           id="assign-user"
           name="userId"
           defaultValue={assignedToUserId ?? ""}

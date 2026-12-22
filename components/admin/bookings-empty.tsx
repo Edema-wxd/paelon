@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AdminLink } from "@/components/admin/admin-link";
 
 /**
  * The bookings queue with nothing in it.
@@ -25,12 +25,12 @@ export function BookingsEmpty({ isFiltered }: { isFiltered: boolean }) {
             the whole queue.
           </p>
           <p className="mt-6 text-sm">
-            <Link
+            <AdminLink
               href="/admin/bookings"
               className="text-accent underline underline-offset-4 hover:no-underline"
             >
               Clear filters
-            </Link>
+            </AdminLink>
           </p>
         </>
       ) : (
@@ -43,12 +43,12 @@ export function BookingsEmpty({ isFiltered }: { isFiltered: boolean }) {
             booking form. Nothing is waiting on you right now.
           </p>
           <p className="mt-6 text-sm">
-            <Link
+            <AdminLink
               href="/book"
               className="text-accent underline underline-offset-4 hover:no-underline"
             >
               Open the patient booking form
-            </Link>
+            </AdminLink>
           </p>
         </>
       )}

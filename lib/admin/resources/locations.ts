@@ -170,7 +170,7 @@ const FIELDS: readonly Field[] = [
     type: "gallery",
     name: LOCATION_GALLERY_FIELD, section: "Images",
     label: "Gallery",
-    hint: "Optional. Photographs of this branch. One upload can appear in several galleries, so add it from the library rather than uploading another copy. No template renders a branch gallery yet.",
+    hint: "Optional. Photographs of this branch. One upload can appear in several galleries, so add it from the library rather than uploading another copy. Shown on the branch page.",
   },
   { type: "number", name: "order", label: "Order", min: 0, max: 9999, hint: "Low numbers first." },
   {

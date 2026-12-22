@@ -148,7 +148,10 @@ function StaffRow({
               >
                 Role
               </label>
+              {/* Keyed on the saved role, for the reason given in
+                  `booking-assign-form.tsx`. */}
               <select
+                key={account.role}
                 id={`role-${account.id}`}
                 name="role"
                 defaultValue={account.role}

@@ -23,3 +23,10 @@ export const E2E_ADMIN = {
 
 /** Patient name on the fixture booking, so a stray row is obvious in the queue. */
 export const E2E_BOOKING_PATIENT = "Playwright Admin Fixture";
+
+/** The staff account `admin-saved-choices.e2e.ts` changes the role of. */
+export const E2E_CONTRIBUTOR = {
+  name: "Playwright Test Contributor",
+  email: "e2e-contributor@paelon.test",
+  role: "contributor",
+} as const;
