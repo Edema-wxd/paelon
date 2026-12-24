@@ -1,4 +1,5 @@
 import type { EmailMessage } from "@/lib/email/send";
+import { responseTime } from "@/lib/response-time";
 
 import { definitionList, definitionText, esc, p, wrapHtml } from "./layout";
 
@@ -25,6 +26,8 @@ export interface BookingEmailData {
   existingPatient: boolean;
   hmoName: string | null;
   hmoPlan: string | null;
+  /** `site_settings.response_time_hours`; null uses the site-wide placeholder. */
+  responseTimeHours: number | null;
 }
 
 /**
@@ -48,7 +51,7 @@ export function bookingPatientEmail(
   const bodyHtml = [
     p(`Hello ${esc(data.patientName)},`),
     p(
-      "Thank you for your appointment request. We have received it and a member of our team will contact you within 4 business hours during clinic hours to confirm a time.",
+      `Thank you for your appointment request. We have received it and a member of our team will contact you within ${responseTime(data.responseTimeHours)} during clinic hours to confirm a time.`,
     ),
     definitionList(details),
     p(
@@ -59,7 +62,7 @@ export function bookingPatientEmail(
   const text = [
     `Hello ${data.patientName},`,
     "",
-    "Thank you for your appointment request. We have received it and a member of our team will contact you within 4 business hours during clinic hours to confirm a time.",
+    `Thank you for your appointment request. We have received it and a member of our team will contact you within ${responseTime(data.responseTimeHours)} during clinic hours to confirm a time.`,
     "",
     definitionText(details),
     "",
@@ -102,7 +105,7 @@ export function bookingBranchEmail(
     p(
       "The patient's stated reason for visit is recorded against this booking in the system and is deliberately not included in this email.",
     ),
-    p("Please contact the patient within 4 business hours."),
+    p(`Please contact the patient within ${responseTime(data.responseTimeHours)}.`),
   ].join("");
 
   const text = [
@@ -112,7 +115,7 @@ export function bookingBranchEmail(
     "",
     "The patient's stated reason for visit is recorded against this booking in the system and is deliberately not included in this email.",
     "",
-    "Please contact the patient within 4 business hours.",
+    `Please contact the patient within ${responseTime(data.responseTimeHours)}.`,
   ].join("\n");
 
   return {
