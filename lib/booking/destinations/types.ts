@@ -31,6 +31,8 @@ export interface BookingDispatch {
   locationPhone: string;
   serviceName: string | null;
   hmoName: string | null;
+  /** `site_settings.response_time_hours`, so emails promise what the site does. */
+  responseTimeHours: number | null;
 }
 
 /** Thrown by stubs that exist to define an interface, not to do work. */

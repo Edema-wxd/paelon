@@ -46,6 +46,7 @@ const dispatch = {
   locationPhone: "+2341234567",
   serviceName: null,
   hmoName: null,
+  responseTimeHours: null,
 } as unknown as BookingDispatch;
 
 describe("dispatchToDestinations", () => {

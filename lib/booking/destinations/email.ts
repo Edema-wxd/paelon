@@ -121,5 +121,6 @@ function toEmailData(dispatch: BookingDispatch): BookingEmailData {
     existingPatient: booking.existingPatient,
     hmoName: dispatch.hmoName,
     hmoPlan: booking.hmoPlan,
+    responseTimeHours: dispatch.responseTimeHours,
   };
 }

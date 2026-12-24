@@ -1,6 +1,7 @@
 import { getHmoBySlug } from "@/lib/db/queries/hmos";
 import { resolveLocationForBooking } from "@/lib/db/queries/locations";
 import { getServiceBySlug } from "@/lib/db/queries/services";
+import { getSiteSettings } from "@/lib/db/queries/site-settings";
 import { createBooking } from "@/lib/db/queries/bookings";
 import { serverEnv } from "@/lib/env";
 import { logger } from "@/lib/logger";
@@ -80,6 +81,7 @@ export async function submitBooking(
     locationPhone: location.phone,
     serviceName: service?.name ?? null,
     hmoName: hmo?.name ?? null,
+    responseTimeHours: await readResponseTimeHours(booking.reference),
   });
 
   logger.info("booking.created", {
@@ -98,6 +100,21 @@ export async function submitBooking(
     reference: booking.reference,
     redirectUrl: `/book/confirmed?ref=${encodeURIComponent(booking.reference)}`,
   };
+}
+
+/**
+ * The turnaround set in `/admin/settings`, for the booking emails.
+ *
+ * Runs after the booking is committed, so it must not throw: a failed read
+ * falls back to null, the same placeholder the site shows when nothing is set.
+ */
+async function readResponseTimeHours(reference: string): Promise<number | null> {
+  try {
+    return (await getSiteSettings()).response_time_hours;
+  } catch (error) {
+    logger.warn("booking.response_time_unavailable", { reference, error });
+    return null;
+  }
 }
 
 /**
