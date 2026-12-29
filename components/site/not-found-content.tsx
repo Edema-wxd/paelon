@@ -68,8 +68,8 @@ async function getDestinations(): Promise<Destination[]> {
     { href: "/contact", label: "Contact us", meta: "Enquiries" },
     { href: "/about", label: "About Paelon", meta: "The hospital" },
     { href: "/blog", label: "Health articles", meta: "Reading" },
-    // `/for-corporates` returns when its template is built (CLAUDE.md, "Live
-    // gaps"): suggesting it here sent a visitor from one 404 to another.
+    { href: "/hmo-check", label: "Check your HMO", meta: "Insurance" },
+    { href: "/for-corporates", label: "Corporate healthcare", meta: "For employers" },
   ];
 }
 

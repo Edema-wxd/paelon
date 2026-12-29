@@ -84,7 +84,7 @@ const FIELDS: readonly Field[] = [
     maxItems: 20,
     maxLength: 120,
     section: "Name and search",
-    hint: "Every other name a patient might type into the HMO search on the homepage or in booking: abbreviations, former names, the name on the card. Press Enter after each. Searchable once saved.",
+    hint: "Every other name a patient might type into the HMO search on the homepage, the HMO check page or in booking: abbreviations, former names, the name on the card. Press Enter after each. Searchable once saved.",
   },
   {
     type: "textarea",
@@ -93,14 +93,14 @@ const FIELDS: readonly Field[] = [
     rows: 5,
     maxLength: 4000,
     section: "Coverage",
-    hint: "Optional. What this HMO covers at Paelon, from the agreement, never from what the plan usually covers. Not shown to patients yet.",
+    hint: "Optional. What this HMO covers at Paelon, from the agreement, never from what the plan usually covers. Patients see this on the HMO check page.",
   },
   {
     type: "checkbox",
     name: "copayApplies",
     label: "Co-pay applies",
     section: "Coverage",
-    hint: "Tick only when the agreement says so. Not shown to patients yet. It will be on the HMO check page once that is built.",
+    hint: "Tick only when the agreement says so. Patients see it on the HMO check page. Unticked says nothing about a co-pay.",
   },
   {
     type: "textarea",
@@ -109,14 +109,14 @@ const FIELDS: readonly Field[] = [
     rows: 5,
     maxLength: 4000,
     section: "Coverage",
-    hint: "Optional. Which plans or tiers this applies to. Not shown to patients yet.",
+    hint: "Optional. Which plans or tiers this applies to. For staff only, never shown to patients.",
   },
   {
     type: "multiselect",
     name: HMO_LOCATIONS_FIELD,
     label: "Accepted at",
     section: "Branches",
-    hint: "The branches that accept this HMO. Leave all unticked until the hospital confirms per-branch acceptance. Not shown to patients yet.",
+    hint: "The branches that accept this HMO. Leave all unticked until the hospital confirms per-branch acceptance. Patients see these on the HMO check page.",
     emptyLabel: "No branches yet. Create one under Locations first.",
   },
   {
@@ -133,7 +133,7 @@ const FIELDS: readonly Field[] = [
     type: "checkbox",
     name: "published",
     label: "Published",
-    hint: "A draft HMO is left out of the homepage logo strip and of HMO search on the homepage and in booking, aliases included.",
+    hint: "A draft HMO is left out of the homepage logo strip and of every HMO search, aliases included.",
   },
 ];
 

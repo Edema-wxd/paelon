@@ -7,6 +7,7 @@ import {
   rateLimited,
   readJson,
 } from "@/lib/api/response";
+import { COMPANY_SIZE_LABELS } from "@/lib/corporate/company-size";
 import { createCorporateEnquiry } from "@/lib/db/queries/submissions";
 import { sendEmail } from "@/lib/email/send";
 import { corporateNotificationEmail } from "@/lib/email/templates/forms";
@@ -17,14 +18,6 @@ import { isLikelySpam } from "@/lib/spam";
 import { corporateSchema } from "@/lib/validation/corporate";
 
 export const runtime = "nodejs";
-
-const SIZE_LABELS: Record<string, string> = {
-  "1_50": "1–50 employees",
-  "51_200": "51–200 employees",
-  "201_500": "201–500 employees",
-  "501_1000": "501–1,000 employees",
-  "1000_plus": "1,000+ employees",
-};
 
 /** Corporate healthcare enquiry. */
 export async function POST(request: NextRequest) {
@@ -89,8 +82,7 @@ export async function POST(request: NextRequest) {
             contactName: input.contactName,
             contactEmail: input.contactEmail,
             contactPhone: input.contactPhone,
-            companySizeLabel:
-              SIZE_LABELS[input.companySize] ?? input.companySize,
+            companySizeLabel: COMPANY_SIZE_LABELS[input.companySize],
             sector: input.sector,
             currentProvider: input.currentProvider ?? null,
             requirements: input.requirements,

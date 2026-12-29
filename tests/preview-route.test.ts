@@ -298,7 +298,7 @@ describe("preview targets", () => {
   });
 
   it("previews types without a route of their own on the page that shows them", () => {
-    expect(previewPathFor("hmos", { slug: "axa-mansard" })).toBe("/");
+    expect(previewPathFor("hmos", { slug: "axa-mansard" })).toBe("/hmo-check");
     expect(previewPathFor("awards", { slug: "safecare-5-star" })).toBe("/about");
   });
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { getSiteSettings } from "@/lib/content";
+import { serverEnv } from "@/lib/env";
 import { responseTimePromise } from "@/lib/response-time";
 
 /**
@@ -29,6 +30,8 @@ export const metadata: Metadata = {
 export default async function ContactThankYouPage() {
   const { response_time_hours } = await getSiteSettings();
   const promise = responseTimePromise(response_time_hours);
+  // With email off nothing is sent, so the page must not say otherwise.
+  const emailed = serverEnv().RESEND_ENABLED;
 
   return (
     <div className="mx-auto max-w-360 px-4 py-10 sm:px-6 lg:px-25 lg:py-16">
@@ -47,7 +50,8 @@ export default async function ContactThankYouPage() {
         </h1>
 
         <p className="mt-6 text-base">
-          We have emailed you a copy of what you sent. {promise}
+          {emailed ? "We have emailed you to confirm we received it. " : null}
+          {promise}
         </p>
 
         <h2 className="mt-12 text-2xl text-primary">What happens next</h2>

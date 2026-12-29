@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { trackOnClick } from "@/lib/analytics/events";
 import { getLocations, getPrimaryLocation, toTelHref } from "@/lib/content";
+import { dpoContact } from "@/lib/dpo";
 
 /**
  * Global footer.
@@ -11,6 +12,7 @@ import { getLocations, getPrimaryLocation, toTelHref } from "@/lib/content";
  */
 
 const QUICK_LINKS = [
+  { label: "For Corporates", href: "/for-corporates" },
   { label: "Clinical Accreditation", href: "/about" },
   { label: "Patient Portal", href: "/contact" },
   { label: "Medical Records", href: "/contact" },
@@ -18,6 +20,7 @@ const QUICK_LINKS = [
 ] as const;
 
 const PATIENT_SUPPORT_LINKS = [
+  { label: "Check Your HMO", href: "/hmo-check" },
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms of Service", href: "/terms" },
   { label: "Contact Information", href: "/contact" },
@@ -27,6 +30,7 @@ const PATIENT_SUPPORT_LINKS = [
 export async function Footer() {
   const location = await getPrimaryLocation();
   const locations = await getLocations();
+  const dpo = dpoContact();
 
   return (
     <footer className="bg-primary text-primary-foreground">
@@ -133,15 +137,21 @@ export async function Footer() {
         ) : null}
 
         <div className="mt-16 border-t border-primary-foreground/20 pt-8">
-          {/*
-            TODO(seed): NDPR requires a named Data Protection Officer contact
-            in the footer (spec §14, open question in §18). No contact has been
-            supplied, so the requirement is stated rather than faked with an
-            address that does not resolve.
-          */}
           <p className="text-sm text-primary-foreground/85">
-            Data Protection Officer contact pending, required before launch
-            under the NDPR.
+            Data Protection Officer:{" "}
+            <a
+              href={`mailto:${dpo.email}`}
+              className="rounded-md underline underline-offset-4 hover:no-underline"
+            >
+              {dpo.email}
+            </a>{" "}
+            or{" "}
+            <a
+              href={toTelHref(dpo.phone)}
+              className="rounded-md whitespace-nowrap underline underline-offset-4 hover:no-underline"
+            >
+              {dpo.phone}
+            </a>
           </p>
           <p className="mt-3 text-sm text-primary-foreground/85">
             © {new Date().getFullYear()} Paelon Memorial Hospital. All rights

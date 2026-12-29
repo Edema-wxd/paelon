@@ -43,9 +43,8 @@ function slugPath(base: string, row: PreviewRow): string | null {
  *  - `services`, `locations`, `doctors` and `blog` own a detail route each. A
  *    post is previewed the same way whether it is a draft, scheduled or undated:
  *    draft mode drops both halves of `livePost()` (`lib/db/queries/blog.ts`).
- *  - `hmos` have no page of their own — `/hmo-check` is unbuilt (CLAUDE.md live
- *    gaps) — but every published provider appears in the homepage logo strip
- *    (`components/site/hmo-access-section.tsx`), so that is the honest target.
+ *  - `hmos` have no page each, but `/hmo-check` lists every provider with its
+ *    branches, coverage notes and co-pay, so that is where one is previewed.
  *  - `awards` render as the timeline on `/about`, which is therefore where one
  *    is previewed.
  *  - `faqs` and `testimonials` are sections of other pages too, but of several
@@ -72,8 +71,8 @@ const PREVIEW_TARGETS: Partial<Record<ResourceName, PreviewTarget>> = {
     destination: "the blog post",
   },
   hmos: {
-    path: () => "/",
-    destination: "the homepage, where the HMO list is shown",
+    path: () => "/hmo-check",
+    destination: "the HMO check page",
   },
   awards: {
     path: () => "/about",

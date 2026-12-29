@@ -6,9 +6,8 @@ import { UsagePanel, type Usage } from "@/components/admin/usage-panel";
 /**
  * Where an HMO actually appears on the public site, from its saved state.
  *
- * The form's fields used to promise more than the site does — "shown on the
- * HMO check result", "the typeahead lists these" — when the public result
- * shows a name and the word "Accepted", and `/hmo-check` is not built. Staff
+ * Plan notes are staff-only; branches, coverage notes and co-pay are printed on
+ * `/hmo-check` (`components/site/hmo-coverage-checker.tsx`). Staff
  * writing coverage notes believing patients read them is how a hospital ends
  * up with an unreviewed claim it thinks is public, or a public one it thinks
  * is private. This panel says what is true, per surface, and is recomputed on
@@ -57,16 +56,22 @@ export async function HmoUsagePanel({ hmo }: { hmo: Hmo }) {
     ? {
         state: "on",
         title: "HMO search",
-        detail: `On the homepage and in the booking flow. Found by: ${searchNames.join(", ")}.`,
+        detail: `On the homepage, the HMO check page and in the booking flow. Found by: ${searchNames.join(", ")}.`,
       }
     : { state: "off", title: "HMO search", detail: "Not searchable while this HMO is a draft." };
 
-  const details: Usage = {
-    state: "pending",
-    title: "Coverage, co-pay, plan notes and branches",
-    detail:
-      "Saved, but not shown to patients yet: the public result says only “Accepted”, and the HMO check page (/hmo-check) is not built.",
-  };
+  const details: Usage = hmo.published
+    ? {
+        state: "on",
+        title: "Branches, coverage notes and co-pay",
+        detail:
+          "Shown to patients on the HMO check page (/hmo-check). Anything left empty is shown as not confirmed. Plan notes are for staff only.",
+      }
+    : {
+        state: "off",
+        title: "Branches, coverage notes and co-pay",
+        detail: "Hidden from the HMO check page while this HMO is a draft.",
+      };
 
   return (
     <UsagePanel id="hmo" usages={[logo, search, details]}>

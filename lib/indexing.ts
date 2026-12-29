@@ -29,8 +29,7 @@ export const NOINDEX = "noindex";
  * per-submission thank-you pages (baseline item 1). Disallowed in robots.txt
  * and sent `X-Robots-Tag: noindex, nofollow` by middleware.
  *
- * `/corporate/thank-you` is listed before it is built, so the route is covered
- * the day it lands. An entry ending in `/` covers everything under it but not
+ * An entry ending in `/` covers everything under it but not
  * the bare path; any other entry covers itself and everything under it.
  */
 export const PRIVATE_ROUTE_PREFIXES = [

@@ -55,9 +55,10 @@ describe("STATIC_ROUTES", () => {
     expect(STATIC_ROUTES.has("/doctors")).toBe(true);
   });
 
-  it("excludes pages §6 specifies but nobody has built", () => {
-    expect(STATIC_ROUTES.has("/for-corporates")).toBe(false);
-    expect(STATIC_ROUTES.has("/hmo-check")).toBe(false);
+  it("includes the corporate and HMO check pages, but not the thank-you page", () => {
+    expect(STATIC_ROUTES.has("/for-corporates")).toBe(true);
+    expect(STATIC_ROUTES.has("/hmo-check")).toBe(true);
+    expect(STATIC_ROUTES.has("/corporate/thank-you")).toBe(false);
   });
 });
 
@@ -67,10 +68,10 @@ describe("unresolvedPaths", () => {
     expect(queries).toEqual([]);
   });
 
-  it("refuses unbuilt and thank-you routes without touching the database", async () => {
+  it("refuses unknown and thank-you routes without touching the database", async () => {
     expect(
-      await unresolvedPaths(["/for-corporates", "/hmo-check", "/contact/thank-you"]),
-    ).toEqual(["/for-corporates", "/hmo-check", "/contact/thank-you"]);
+      await unresolvedPaths(["/no-such-page", "/corporate/thank-you", "/contact/thank-you"]),
+    ).toEqual(["/no-such-page", "/corporate/thank-you", "/contact/thank-you"]);
     expect(queries).toEqual([]);
   });
 

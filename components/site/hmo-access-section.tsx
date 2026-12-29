@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import { hasSiteImage, SiteImage } from "@/components/site/site-image";
 import { HmoTypeahead } from "@/components/site/hmo-typeahead";
@@ -46,7 +47,13 @@ export async function HmoAccessSection() {
             </li>
             <li>
               <strong className="font-medium">Corporate Retainer</strong>:
-              Services are provided under an approved corporate agreement.
+              Services are provided under an approved corporate agreement.{" "}
+              <Link
+                href="/for-corporates"
+                className="rounded-md text-accent underline underline-offset-4 hover:no-underline"
+              >
+                Corporate healthcare for your staff
+              </Link>
             </li>
             <li>
               <strong className="font-medium">

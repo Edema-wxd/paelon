@@ -18,9 +18,6 @@ import { logger } from "@/lib/logger";
  * reached from the leadership team on `/about`, and advertising an index that
  * 404s wastes a crawl and looks like a broken site. The per-doctor entries below
  * are the ones that resolve.
- *
- * `/for-corporates` and `/hmo-check` are still listed and still unbuilt — both
- * are specified in §6 and outstanding, tracked in CLAUDE.md rather than here.
  */
 
 /** Static marketing routes, with their relative importance. */

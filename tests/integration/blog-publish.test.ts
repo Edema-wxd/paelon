@@ -113,14 +113,12 @@ describeIfDb("blog publish checks", () => {
       ).toEqual([]);
     });
 
-    it("refuses a route that is specified but not built", async () => {
+    it("refuses a route that does not exist", async () => {
       const { unresolvedPaths } = await import("@/lib/blog/link-targets");
 
-      // §6 lists both; neither exists yet, so a body linking to one would ship
-      // a 404 (CLAUDE.md live gaps).
-      expect(await unresolvedPaths(["/for-corporates", "/hmo-check"])).toEqual([
-        "/for-corporates",
-        "/hmo-check",
+      expect(await unresolvedPaths(["/no-such-page", "/also-missing"])).toEqual([
+        "/no-such-page",
+        "/also-missing",
       ]);
     });
 
@@ -199,7 +197,7 @@ describeIfDb("blog publish checks", () => {
     it("reports each broken path once, however often it was linked", async () => {
       const { unresolvedPaths } = await import("@/lib/blog/link-targets");
 
-      expect(await unresolvedPaths(["/hmo-check", "/hmo-check"])).toEqual(["/hmo-check"]);
+      expect(await unresolvedPaths(["/also-missing", "/also-missing"])).toEqual(["/also-missing"]);
     });
 
     it("costs no query when every path is static", async () => {
@@ -218,7 +216,7 @@ describeIfDb("blog publish checks", () => {
 
       const errors = await blogPublishErrors({
         published: false,
-        body: "Placeholder linking to [nothing](/hmo-check) and [nowhere](/services/missing).",
+        body: "Placeholder linking to [nothing](/also-missing) and [nowhere](/services/missing).",
         relatedIds: [],
         id: null,
       });
@@ -306,7 +304,7 @@ describeIfDb("blog publish checks", () => {
 
       const errors = await blogPublishErrors({
         published: true,
-        body: "Placeholder [one](/hmo-check) and [two](/contact).",
+        body: "Placeholder [one](/also-missing) and [two](/contact).",
         relatedIds: [draftId],
         id: null,
       });

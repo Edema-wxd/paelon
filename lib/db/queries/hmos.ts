@@ -45,6 +45,34 @@ export async function getPublishedHmos(
   return options.draft ? selectHmos(options) : cachedHmos();
 }
 
+/** One accepted branch of one HMO, for grouping by the caller. */
+export interface HmoBranchRow {
+  hmoId: string;
+  locationName: string;
+}
+
+function selectHmoBranches(options: ReadOptions): Promise<HmoBranchRow[]> {
+  return db()
+    .select({ hmoId: hmoLocations.hmoId, locationName: locations.name })
+    .from(hmoLocations)
+    .innerJoin(locations, eq(locations.id, hmoLocations.locationId))
+    .where(visibleFilter(locations, options))
+    .orderBy(asc(locations.order), asc(locations.name));
+}
+
+const cachedHmoBranches = cachedRead(
+  async (): Promise<HmoBranchRow[]> => selectHmoBranches({}),
+  ["hmo-branches", "published"],
+  [CACHE_TAGS.hmos, CACHE_TAGS.locations],
+);
+
+/** Which published branches accept which HMO. */
+export async function getHmoBranches(
+  options: ReadOptions = {},
+): Promise<HmoBranchRow[]> {
+  return options.draft ? selectHmoBranches(options) : cachedHmoBranches();
+}
+
 async function selectHmoBySlug(
   slug: string,
   options: ReadOptions,
