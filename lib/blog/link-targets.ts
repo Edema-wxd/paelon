@@ -23,9 +23,6 @@ import { publicFilter } from "@/lib/db/queries/shared";
  * "a route file exists":
  *
  *  - The **static** routes below are the built marketing pages, and only those.
- *    `/for-corporates` and `/hmo-check` are specified in §6 and not built, so a
- *    link to one is refused today and starts resolving on its own the moment
- *    the page ships and is added here.
  *  - The **dynamic** routes (`/services`, `/locations`, `/doctors`, `/blog`)
  *    resolve against `published`, non-deleted rows, because that is what their
  *    templates serve: an unpublished service or doctor 404s, so linking to one
@@ -46,8 +43,7 @@ import { publicFilter } from "@/lib/db/queries/shared";
  *
  * Kept as a list rather than derived from the filesystem: `app/(marketing)`
  * also holds the routes above that a body must not link to, and a directory
- * walk cannot tell the difference. Add a page here when it ships (§6 still
- * lists `/for-corporates` and `/hmo-check` as unbuilt).
+ * walk cannot tell the difference. Add a page here when it ships.
  */
 export const STATIC_ROUTES: ReadonlySet<string> = new Set([
   "/",
@@ -56,6 +52,8 @@ export const STATIC_ROUTES: ReadonlySet<string> = new Set([
   "/book",
   "/contact",
   "/doctors",
+  "/for-corporates",
+  "/hmo-check",
   "/locations",
   "/privacy",
   "/services",

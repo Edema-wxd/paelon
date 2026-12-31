@@ -4,6 +4,7 @@ import {
   getLatestPost,
   getPostAuthor,
   getPostBySlug as getPostRow,
+  getPostsByCategory as getPostsByCategoryRows,
   getPostsByTag as getPostsByTagRows,
   getPublishedPosts,
   getRelatedPosts as getRelatedPostRows,
@@ -19,7 +20,7 @@ import {
   getLocationsByDoctor as getLocationRowsByDoctor,
   getPublishedDoctors,
 } from "@/lib/db/queries/doctors";
-import { getPublishedHmos } from "@/lib/db/queries/hmos";
+import { getHmoBranches, getPublishedHmos } from "@/lib/db/queries/hmos";
 import {
   getSiteSettings as getSiteSettingsRow,
   type SiteSettings,
@@ -637,6 +638,41 @@ export async function getHmos(): Promise<Hmo[]> {
   return (await getPublishedHmos(await readOptions())).map(toHmo);
 }
 
+/** What `/hmo-check` prints about one provider. Plan notes stay staff-only. */
+export interface HmoCoverage {
+  slug: string;
+  name: string;
+  aliases: string[];
+  /** Null when Paelon has not recorded any, which is not "nothing is covered". */
+  coverage_notes: string | null;
+  /** True only when the agreement says so; false means not recorded. */
+  copay_applies: boolean;
+  /** Names of the branches that accept it. Empty means not confirmed. */
+  branches: string[];
+}
+
+/** Every accepted HMO with its coverage details, in alphabetical order. */
+export async function getHmoCoverage(): Promise<HmoCoverage[]> {
+  const options = await readOptions();
+  const [rows, branches] = await Promise.all([
+    getPublishedHmos(options),
+    getHmoBranches(options),
+  ]);
+
+  return rows
+    .map((row) => ({
+      slug: row.slug,
+      name: row.name,
+      aliases: row.aliases,
+      coverage_notes: realOrNull(row.coverageNotes),
+      copay_applies: row.copayApplies,
+      branches: branches
+        .filter((branch) => branch.hmoId === row.id)
+        .map((branch) => branch.locationName),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 /** Published branch locations, in display order. Unpublished in draft mode. */
 export async function getLocations(): Promise<Location[]> {
   return (await getPublishedLocations(await readOptions())).map(toLocation);
@@ -664,6 +700,15 @@ export async function getFeaturedTestimonials(
 /** Published posts, newest first. `limit` is optional — omit it for the index. */
 export async function getBlogPosts(limit?: number): Promise<BlogPost[]> {
   return (await getPublishedPosts(limit, await readOptions())).map(toBlogPost);
+}
+
+/** Published posts in one category, newest first. */
+export async function getBlogPostsByCategory(
+  category: BlogCategory,
+): Promise<BlogPost[]> {
+  return (await getPostsByCategoryRows(category, await readOptions())).map(
+    toBlogPost,
+  );
 }
 
 /** Most recently published blog post, or null when none is published yet. */

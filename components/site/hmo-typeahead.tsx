@@ -124,7 +124,14 @@ export function HmoTypeahead({ hmos }: HmoTypeaheadProps) {
       </div>
 
       <p id={`${inputId}-hint`} className="mt-2 text-sm text-muted-foreground">
-        We work with a range of providers. Search to confirm yours.
+        We work with a range of providers. Search to confirm yours, or{" "}
+        <Link
+          href="/hmo-check"
+          className="rounded-md text-accent underline underline-offset-4 hover:no-underline"
+        >
+          see every HMO we accept
+        </Link>
+        .
       </p>
 
       <div aria-live="polite" className="sr-only">
@@ -154,9 +161,8 @@ export function HmoTypeahead({ hmos }: HmoTypeaheadProps) {
                 }
               >
                 <span className="text-base">{hmo.name}</span>
-                {/* TODO(seed): per-branch acceptance and copay are unknown, so
-                    no coverage claim is made here. The /hmo-check template
-                    (spec §6) is where the detail belongs once seeded. */}
+                {/* No coverage claim here: branches, notes and co-pay are on
+                    /hmo-check, linked above. */}
                 <span className="text-sm text-muted-foreground">Accepted</span>
               </li>
             ))

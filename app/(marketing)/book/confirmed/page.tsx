@@ -10,7 +10,7 @@ import {
   toTelHref,
   toWhatsAppHref,
 } from "@/lib/content";
-import { clientEnv } from "@/lib/env";
+import { clientEnv, serverEnv } from "@/lib/env";
 import { responseTimePromise } from "@/lib/response-time";
 
 /**
@@ -57,6 +57,9 @@ export default async function BookingConfirmedPage({
     WHATSAPP_GREETING,
   );
 
+  // With email off nothing is sent, so the page must not say otherwise.
+  const emailed = serverEnv().RESEND_ENABLED;
+
   return (
     <div className="mx-auto max-w-360 px-4 py-10 sm:px-6 lg:px-25 lg:py-16">
       <Breadcrumbs
@@ -85,8 +88,10 @@ export default async function BookingConfirmedPage({
               {reference}
             </p>
             <p className="mt-3 text-base">
-              We have emailed this to you. Quote it if you call or message us
-              about this appointment.
+              {emailed
+                ? "We have emailed this to you."
+                : "Please save this reference or take a screenshot."}{" "}
+              Quote it if you call or message us about this appointment.
             </p>
           </div>
         ) : (
@@ -96,9 +101,10 @@ export default async function BookingConfirmedPage({
           <div className="mt-8 rounded-xl border border-border bg-surface p-6">
             <p className="text-base">
               We do not have a booking reference to show on this page. If you
-              have just submitted a request, check your email, as the reference is
-              in your confirmation. If nothing arrives, call us and we will
-              check.
+              have just submitted a request,{" "}
+              {emailed
+                ? "check your email, as the reference is in your confirmation. If nothing arrives, call us and we will check."
+                : "call us and we will check."}
             </p>
           </div>
         )}

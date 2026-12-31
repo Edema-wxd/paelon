@@ -35,6 +35,19 @@ async function continueStep(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
+/**
+ * Step 1 — branch. Cards, not a dropdown (spec §7), so the choice is a radio
+ * group. With a single published branch the page pre-fills it and the wizard
+ * opens on step 2, so step 1 is answered only when it is showing.
+ */
+async function answerBranchIfAsked(page: import("@playwright/test").Page) {
+  await expect(page.getByText(/^Step [12] of 6:/)).toBeAttached();
+  if (await page.getByText("Step 1 of 6:").count()) {
+    await page.getByRole("radio").first().check();
+    await continueStep(page);
+  }
+}
+
 test.describe("booking flow", () => {
   test("progress, step announcement and back navigation keep state", async ({
     page,
@@ -44,16 +57,7 @@ test.describe("booking flow", () => {
     const progress = page.getByRole("navigation", { name: "Booking progress" });
     await expect(progress).toBeVisible();
 
-    // Step 1 — branch. Cards, not a dropdown (spec §7), so the choice is a
-    // radio group rather than a select. With a single published branch the
-    // page pre-fills it and the wizard opens on step 2 instead, so step 1 is
-    // answered only when it is actually showing.
-    if (await page.getByText("Step 1 of 6:").count()) {
-      const branches = page.getByRole("radio");
-      await expect(branches.first()).toBeVisible();
-      await branches.first().check();
-      await continueStep(page);
-    }
+    await answerBranchIfAsked(page);
 
     // Step 2 — the announcement is what tells a screen-reader user the screen
     // moved. Without it, Continue looks like it did nothing.
@@ -103,13 +107,14 @@ test.describe("booking flow", () => {
     await expect(page.getByText("Step 2 of 6:")).toBeAttached();
   });
 
-  test("an unknown branch slug falls back to step 1 rather than 404ing", async ({
+  test("an unknown branch slug is ignored rather than 404ing", async ({
     page,
   }) => {
     const response = await page.goto("/book?branch=not-a-real-branch");
 
+    // Step 1, or step 2 when a lone published branch is pre-filled.
     expect(response?.status()).toBe(200);
-    await expect(page.getByText("Step 1 of 6:")).toBeAttached();
+    await expect(page.getByText(/^Step [12] of 6:/)).toBeAttached();
   });
 
   test("submitting the flow lands on a confirmation carrying a reference", async ({
@@ -117,8 +122,7 @@ test.describe("booking flow", () => {
   }) => {
     await page.goto("/book");
 
-    await page.getByRole("radio").first().check();
-    await continueStep(page);
+    await answerBranchIfAsked(page);
 
     await page.getByRole("radio", { name: /family healthcare/i }).check();
     await continueStep(page);
